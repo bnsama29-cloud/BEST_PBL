@@ -1,0 +1,1 @@
+Simulator flow and sensor packet validation (ntc_adc, ldr_adc; no panel input) passed. See python_unit_tests.txt for the 18-test suite.

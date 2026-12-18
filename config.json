@@ -1,0 +1,41 @@
+{
+  "adc": {
+    "bits": 12,
+    "vcc_v": 3.3
+  },
+  "sensors": {
+    "ntc_r25_ohm": 10000.0,
+    "ntc_beta_k": 3950.0,
+    "ntc_t25_c": 25.0,
+    "ntc_fixed_resistor_ohm": 10000.0,
+    "ldr_dark_adc": 3900,
+    "ldr_bright_adc": 500,
+    "irradiance_proxy_max_w_m2": 1100.0
+  },
+  "pv_module": {
+    "p_stc_w": 1.0,
+    "voc_stc_v": 7.2,
+    "isc_stc_a": 0.2,
+    "noct_c": 45.0,
+    "pmax_temp_coeff_per_c": -0.004,
+    "isc_temp_coeff_per_c": 0.0005,
+    "voc_temp_coeff_per_c": -0.003
+  },
+  "anomaly": {
+    "expected_residual_c": 0.0,
+    "trip_threshold_c": 12.0,
+    "clear_threshold_c": 7.0,
+    "trip_samples": 3,
+    "clear_samples": 3
+  },
+  "overheat": {
+    "trip_threshold_c": 60.0,
+    "clear_threshold_c": 55.0,
+    "trip_samples": 3,
+    "clear_samples": 3
+  },
+  "serial": {
+    "baud": 115200,
+    "timeout_s": 0.5
+  }
+}

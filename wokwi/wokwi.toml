@@ -1,0 +1,8 @@
+# Wokwi for VS Code: open this folder (or F1 > "Wokwi: Select Config File"), then F1 > "Wokwi: Start Simulator".
+# Firmware = the same sketch as hardware/firmware, compiled with arduino-cli into ../build/esp32.
+[wokwi]
+version = 1
+firmware = '../build/esp32/esp32_best_topic8c.ino.merged.bin'
+elf = '../build/esp32/esp32_best_topic8c.ino.elf'
+# The Streamlit dashboard reads the simulated ESP32 at rfc2217://localhost:4000
+rfc2217ServerPort = 4000

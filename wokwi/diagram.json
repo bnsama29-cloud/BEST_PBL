@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "author": "BEST Topic 8C PBL",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "ntc1",
+      "top": -120,
+      "left": -260,
+      "attrs": {
+        "temperature": "55",
+        "beta": "3950"
+      }
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr1",
+      "top": 20,
+      "left": -330,
+      "attrs": {
+        "lux": "1000"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "ntc1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ntc1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ntc1:OUT",
+      "esp:D34",
+      "green",
+      []
+    ],
+    [
+      "ldr1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ldr1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ldr1:AO",
+      "esp:D35",
+      "orange",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
