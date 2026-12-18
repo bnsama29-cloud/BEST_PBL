@@ -1,4 +1,4 @@
-"""Report figures for BEST Topic 8C, drawn from the current lab-parts design and the project code.
+"""Report figures for BEST Topic 8C, drawn from the Arduino design and project code.
 
 Run from E:\\PBL\\BEST:  py -3.14 report/make_figures.py
 Writes report/figs/*.png.
@@ -59,15 +59,15 @@ def block_diagram():
     W, H = 2.6, 1.2
     box(ax, 1.6, 4.6, W, H, "NTC probe 10 kΩ\n(beta to confirm)\n10 kΩ div. + 100 nF", RED)
     box(ax, 1.6, 2.2, W, H, "LDR (GL5539)\nlight-level proxy\n10 kΩ divider", AMBER)
-    box(ax, 5.0, 3.4, 2.3, 2.1, "ESP32 DevKit\nADC1, 12-bit, 11 dB\nGPIO34 / 35\n8-sample average", NAVY)
-    box(ax, 8.0, 3.4, 2.0, 1.25, "USB serial\nJSON lines\n115200 bd, 1 Hz", NAVY)
+    box(ax, 5.0, 3.4, 2.3, 2.1, "Arduino Uno/Nano\nATmega328P, 10-bit\nA0 / A1\n8-sample average", NAVY)
+    box(ax, 8.0, 3.4, 2.0, 1.25, "USB serial\nJSON lines\n9600 bd, 1 Hz", NAVY)
     box(ax, 8.0, 1.1, 2.6, 1.5, "Python processing\nvalidate packet\nNTC β-model, LDR proxy\nNOCT model, residual", TEAL)
     box(ax, 11.6, 4.4, 1.9, 1.1, "Streamlit\ndashboard", RED)
     box(ax, 11.6, 2.6, 1.9, 1.0, "Residual +\noverheat alerts", RED)
     box(ax, 11.6, 0.9, 1.9, 1.0, "CSV log", GREY)
     box(ax, 8.0, 5.45, 2.6, 0.75, "Offline simulator\n(no hardware)", GREY, fs=11)
-    arrow(ax, (2.9, 4.6), (3.85, 3.9), "GPIO34", dx=-0.25, dy=0.42)
-    arrow(ax, (2.9, 2.2), (3.85, 2.9), "GPIO35", dx=-0.25, dy=-0.42)
+    arrow(ax, (2.9, 4.6), (3.85, 3.9), "A0", dx=-0.05, dy=0.42)
+    arrow(ax, (2.9, 2.2), (3.85, 2.9), "A1", dx=-0.05, dy=-0.42)
     arrow(ax, (6.15, 3.4), (7.0, 3.4))
     arrow(ax, (8.0, 2.77), (8.0, 1.85))
     arrow(ax, (8.0, 5.07), (8.0, 4.03), "same packet format", dx=0.1, col=GREY)
@@ -90,8 +90,8 @@ def circuit_diagram():
     def line(x1, y1, x2, y2):
         ax.plot([x1, x2], [y1, y2], color=NAVY, lw=2)
 
-    for x, sensor, pin in ((3.2, "10 kΩ NTC", "GPIO34 / ADC1"), (8.5, "LDR", "GPIO35 / ADC1")):
-        ax.text(x, 5.55, "3V3", ha="center", va="center", fontsize=13, fontweight="bold")
+    for x, sensor, pin in ((3.2, "10 kΩ NTC", "A0"), (8.5, "LDR", "A1")):
+        ax.text(x, 5.55, "5V", ha="center", va="center", fontsize=13, fontweight="bold")
         line(x, 5.3, x, 4.65)
         ax.add_patch(FancyBboxPatch((x - 0.65, 3.75), 1.3, 0.9, boxstyle="round,pad=0.04",
                                     fc="white", ec=NAVY, lw=2))
@@ -121,12 +121,16 @@ def circuit_diagram():
     line(x - 0.24, 0.82, x + 0.24, 0.82)
     line(x - 0.12, 0.64, x + 0.12, 0.64)
     ax.text(x + 0.4, 2.0, "100 nF", ha="left", va="center", fontsize=10)
-    ax.text(6, 5.0, "Sensor dividers to ESP32 ADC1", ha="center", fontsize=16, color=NAVY)
+    ax.text(6, 5.0, "Arduino Uno/Nano sensor dividers", ha="center", fontsize=16, color=NAVY)
     ax.text(6, 0.05, "Use the measured fixed-resistor value and calibrated NTC constants in config.json.",
             ha="center", fontsize=10, color=GREY)
     fig.tight_layout()
     fig.savefig(OUT / "fig_circuit.png", dpi=300)
-    fig.savefig(OUT / "fig_circuit.svg")
+    svg_path = OUT / "fig_circuit.svg"
+    fig.savefig(svg_path)
+    svg_lines = svg_path.read_text(encoding="utf-8").splitlines()
+    with svg_path.open("w", encoding="utf-8", newline="\n") as svg_file:
+        svg_file.write("\n".join(line.rstrip() for line in svg_lines) + "\n")
     plt.close(fig)
 
 
@@ -136,15 +140,15 @@ def flowchart():
     ax.set_xlim(0, 12.5)
     ax.set_ylim(0, 11)
     ax.axis("off")
-    ax.text(2.6, 10.75, "ESP32 firmware", ha="center", fontsize=13, fontweight="bold", color=NAVY)
+    ax.text(2.6, 10.75, "Arduino Uno/Nano firmware", ha="center", fontsize=13, fontweight="bold", color=NAVY)
     ax.text(8.6, 10.75, "Python ingestion and dashboard (per packet)", ha="center", fontsize=13,
             fontweight="bold", color=TEAL)
     # firmware column
     x = 2.6
     box(ax, x, 10.1, 2.4, 0.6, "Power on", NAVY, shape="term")
-    box(ax, x, 9.0, 3.6, 0.9, "setup(): Serial 115200\n12-bit ADC, 11 dB on 34/35", NAVY, fs=11)
+    box(ax, x, 9.0, 3.6, 0.9, "setup(): Serial 9600\n10-bit ADC on A0/A1", NAVY, fs=11)
     box(ax, x, 7.6, 3.2, 1.2, "1 s elapsed?", NAVY, fs=11, shape="dec")
-    box(ax, x, 6.1, 3.6, 0.9, "ntc_adc = mean of 8 × analogRead(34)\nldr_adc = mean of 8 × analogRead(35)", NAVY, fs=11)
+    box(ax, x, 6.1, 3.6, 0.9, "ntc_adc = mean of 8 × analogRead(A0)\nldr_adc = mean of 8 × analogRead(A1)", NAVY, fs=11)
     box(ax, x, 4.9, 3.6, 0.9, "Print JSON line\n{ts_ms, ntc_adc, ldr_adc}", NAVY, fs=11)
     arrow(ax, (x, 9.8), (x, 9.45))
     arrow(ax, (x, 8.55), (x, 8.2))
@@ -250,31 +254,34 @@ def iv_pv():
 # ── 5. Sensor transfer curves ────────────────────────────────────────────────
 def sensors():
     s = CFG["sensors"]
+    bits = int(CFG["adc"]["bits"])
+    vcc_v = float(CFG["adc"]["vcc_v"])
+    adc_max = (1 << bits) - 1
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5), dpi=300)
     ts = list(range(0, 101, 2))
-    codes = [ntc_celsius_to_adc(t, bits=12, vcc_v=3.3, fixed_resistor_ohm=s["ntc_fixed_resistor_ohm"],
+    codes = [ntc_celsius_to_adc(t, bits=bits, vcc_v=vcc_v, fixed_resistor_ohm=s["ntc_fixed_resistor_ohm"],
                                 r25_ohm=s["ntc_r25_ohm"], beta_k=s["ntc_beta_k"], t25_c=s["ntc_t25_c"]) for t in ts]
     a1.plot(ts, codes, color=RED, lw=2.2)
     for t in (25, 35, 60):
-        c = ntc_celsius_to_adc(t, bits=12, vcc_v=3.3, fixed_resistor_ohm=s["ntc_fixed_resistor_ohm"],
+        c = ntc_celsius_to_adc(t, bits=bits, vcc_v=vcc_v, fixed_resistor_ohm=s["ntc_fixed_resistor_ohm"],
                                r25_ohm=s["ntc_r25_ohm"], beta_k=s["ntc_beta_k"], t25_c=s["ntc_t25_c"])
         a1.plot(t, c, "o", color=NAVY)
         a1.annotate(f"{t} °C → {c}", (t, c), xytext=(8, 6), textcoords="offset points", fontsize=10.5)
     a1.set_xlabel("NTC temperature (°C)")
-    a1.set_ylabel("GPIO34 ADC code (12-bit)")
-    a1.set_title("NTC divider (R25 = R_f = 10 kΩ, beta provisional, lower leg)", fontsize=12)
-    codes = list(range(0, 4096, 16))
-    proxy = [ldr_adc_to_irradiance_proxy(c, bits=12, dark_adc=s["ldr_dark_adc"], bright_adc=s["ldr_bright_adc"],
+    a1.set_ylabel(f"A0 ADC code ({bits}-bit)")
+    a1.set_title("NTC divider (10 kΩ nominal, beta provisional)", fontsize=12)
+    codes = list(range(0, adc_max + 1, max(1, adc_max // 256)))
+    proxy = [ldr_adc_to_irradiance_proxy(c, bits=bits, dark_adc=s["ldr_dark_adc"], bright_adc=s["ldr_bright_adc"],
                                          maximum_w_m2=s["irradiance_proxy_max_w_m2"])[0] for c in codes]
     a2.plot(codes, proxy, color=AMBER, lw=2.2)
-    for lux, c in ((1, 3938), (100, 2045), (1000, 680), (10000, 156)):
-        pr = ldr_adc_to_irradiance_proxy(c, bits=12, dark_adc=s["ldr_dark_adc"], bright_adc=s["ldr_bright_adc"],
+    for label, c in (("dark endpoint", s["ldr_dark_adc"]), ("bright endpoint", s["ldr_bright_adc"])):
+        pr = ldr_adc_to_irradiance_proxy(c, bits=bits, dark_adc=s["ldr_dark_adc"], bright_adc=s["ldr_bright_adc"],
                                          maximum_w_m2=s["irradiance_proxy_max_w_m2"])[0]
         a2.plot(c, pr, "o", color=NAVY)
-        a2.annotate(f"Wokwi {lux} lux → {c}", (c, pr), xytext=(8, 6), textcoords="offset points", fontsize=10)
-    a2.set_xlabel("GPIO35 ADC code (12-bit)")
+        a2.annotate(f"{label} → {c}", (c, pr), xytext=(8, 6), textcoords="offset points", fontsize=10)
+    a2.set_xlabel(f"A1 ADC code ({bits}-bit)")
     a2.set_ylabel("light proxy (W/m²)")
-    a2.set_title("LDR mapping: dark 3900 → 0, bright 500 → 1100 (clamped)", fontsize=12)
+    a2.set_title("LDR mapping (provisional endpoints; clamped)", fontsize=12)
     for a in (a1, a2):
         a.grid(alpha=0.3)
         a.spines[["top", "right"]].set_visible(False)

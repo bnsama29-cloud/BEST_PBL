@@ -1,4 +1,4 @@
-"""ADC conversions for the specified ESP32 divider circuits."""
+"""ADC conversions for the Arduino Uno/Nano divider circuits."""
 
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ def adc_max_for_bits(bits: int) -> int:
 def ntc_adc_to_reading(
     raw: int | float,
     *,
-    bits: int = 12,
-    vcc_v: float = 3.3,
+    bits: int = 10,
+    vcc_v: float = 5.0,
     fixed_resistor_ohm: float = 10_000.0,
     r25_ohm: float = 10_000.0,
     beta_k: float = 3950.0,
@@ -60,8 +60,8 @@ def ntc_adc_to_celsius(raw: int | float, **kwargs: float | int) -> float | None:
 def ntc_celsius_to_adc(
     temperature_c: float,
     *,
-    bits: int = 12,
-    vcc_v: float = 3.3,
+    bits: int = 10,
+    vcc_v: float = 5.0,
     fixed_resistor_ohm: float = 10_000.0,
     r25_ohm: float = 10_000.0,
     beta_k: float = 3950.0,
@@ -81,9 +81,9 @@ def ntc_celsius_to_adc(
 def ldr_adc_to_irradiance_proxy(
     raw: int | float,
     *,
-    bits: int = 12,
-    dark_adc: int = 3900,
-    bright_adc: int = 500,
+    bits: int = 10,
+    dark_adc: int = 975,
+    bright_adc: int = 125,
     maximum_w_m2: float = 1100.0,
 ) -> tuple[float, bool]:
     """Map the specified LDR divider to a rough, uncalibrated irradiance proxy.

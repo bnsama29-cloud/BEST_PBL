@@ -1,19 +1,39 @@
-# Hardware validation procedure (sensors-only version)
+# Arduino Uno/Nano hardware validation procedure
 
-This procedure is pending. No physical hardware has been tested or calibrated
-yet, and no measurement results should be inferred from the expected values
-below.
+This procedure is pending. No physical hardware has yet been confirmed or
+calibrated; expected values below are calculations, not measured results.
 
-1. Verify the thermistor is nominally 10 kΩ and identify its beta value from the actual datasheet or calibration. With USB unplugged, check the wiring against `circuit_wiring.md` and measure both fixed resistors on the DMM.
-2. Flash the sketch. At 115200 baud expect one JSON line per second with `ntc_adc` and `ldr_adc`.
-3. If the nominal resistance is 10 kΩ at 25 C and the measured fixed resistor is also 10 kΩ, the ideal code is near 2048 at 25 C. Hold the probe tip between your fingers: the code should fall and the dashboard temperature should rise.
-4. Calibrate the NTC against a reference thermometer at three or more stable temperatures (cold, room, and warm; keep a non-waterproof probe sealed and keep the ESP32 dry). Record raw ADC counts, measured resistance, thermometer reading, date/time, and conditions. Fit R25 and beta, update `config.json`, and validate against an independent temperature point.
-5. Note the LDR code covered (dark) and in direct sun (bright); enter them as `ldr_dark_adc` and `ldr_bright_adc`. Confirm the light proxy follows the trend.
-6. Collect timestamped light and panel-temperature logs for at least one full day. Preserve the raw capture unchanged; store processed data separately. Log ambient temperature and test conditions as well.
-7. Record the panel datasheet values used for the estimate. The 60 C / 55 C over-temperature thresholds currently in `config.json` are provisional; confirm them against the panel datasheet before use.
-8. Send a malformed serial line (or unplug mid-line) and confirm the dashboard skips it.
+1. Identify the NTC by its datasheet/part number. It must be nominally
+   10 kΩ at 25 C. The pictured `10D-9` component appears to be an
+   approximately 10 Ω inrush-current limiter, not a sensing thermistor; do
+   not install it as the temperature probe. With USB unplugged, verify the
+   fixed resistors on a multimeter.
+2. Wire the Uno/Nano as in `circuit_wiring.md`, flash
+   `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`, and use
+   9600 baud. Expect one JSON line per second with `ntc_adc` and `ldr_adc`.
+3. If R25 and the fixed resistor are both 10 kΩ, the ideal NTC code is near
+   512 at 25 C. Carefully warm the probe with your fingers: NTC resistance
+   and ADC code should fall, while the dashboard temperature rises.
+4. Calibrate the NTC against a reference thermometer at three or more stable
+   temperatures (cold, room, and warm). Record raw ADC counts, measured
+   resistance, thermometer reading, date/time, and conditions. Fit R25 and
+   beta, update `config.json`, and validate against an independent point.
+   Keep a non-waterproof probe sealed and keep the Arduino/breadboard dry.
+5. Record the LDR code in darkness and in bright light; update the dark and
+   bright mapping endpoints in `config.json`. Confirm only the trend until
+   calibrated against a reference instrument.
+6. Collect timestamped light and panel-temperature logs for at least one
+   full day. Preserve raw capture unchanged; store processed data separately.
+   Record ambient temperature and test conditions too.
+7. Record the panel datasheet values used for estimates. The 60 C / 55 C
+   over-temperature thresholds in `config.json` are provisional; confirm
+   before treating them as limits.
+8. For dashboard serial testing, close Arduino Serial Monitor, select the
+   port shown under Arduino IDE **Tools > Port**, and use 9600 baud. If no
+   bytes arrive, verify the cable, COM port, firmware, and that no other
+   program holds the port.
 
 Record actual instrument make/model, measured resistor values, calibration
-table, sampling interval, date/time, and conditions. Compare model and measured
-values only after collecting the real data; calculate simulation-to-measurement
-error from paired readings rather than from Wokwi output.
+table, sampling interval, date/time, and conditions. Compare model and
+measured values only after collecting real data. The ESP32/Wokwi backup is
+not an Arduino hardware validation.

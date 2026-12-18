@@ -1,5 +1,6 @@
 #include <Arduino.h>
 
+// ESP32 backup only; the primary project board is Arduino Uno/Nano.
 // Sensors-only build. Wiring is documented in hardware/circuit_wiring.md. Both inputs are ADC1
 // pins (ADC2 is unusable while Wi-Fi is on), so no extra modules are needed.
 // GPIO34: 3V3 -- 10k fixed -- ADC node -- 10k NTC -- GND, 100 nF node to GND

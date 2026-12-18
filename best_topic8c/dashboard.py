@@ -54,7 +54,7 @@ if "detector" not in st.session_state:
 if "overheat_detector" not in st.session_state:
     st.session_state.overheat_detector = create_overheat_detector(config)
 
-serial_source_label = f"Serial ({config.get('board', {}).get('label', 'ESP32')})"
+serial_source_label = f"Serial ({config.get('board', {}).get('label', 'Arduino Uno/Nano')})"
 source = st.sidebar.radio("Data source", ["Offline simulator", serial_source_label])
 ambient_default = st.sidebar.number_input("Ambient temperature (°C)", value=25.0, step=1.0)
 packet = None
@@ -62,7 +62,11 @@ if source == "Offline simulator":
     if st.sidebar.button("Generate next sample", type="primary"):
         packet = st.session_state.simulator.next_packet()
 else:
-    port = st.sidebar.text_input("Serial port", value="COM3", help="COM port, or rfc2217://localhost:4000 for the Wokwi simulator")
+    port = st.sidebar.text_input(
+        "Serial port",
+        value="COM7",
+        help="Arduino Uno port (currently COM7); check Tools > Port in Arduino IDE if it differs.",
+    )
     if st.sidebar.button("Read serial sample", type="primary"):
         try:
             serial_cfg = config["serial"]
@@ -73,9 +77,16 @@ else:
             )
             packet = reader.read_packet()
             if packet is None:
-                st.sidebar.warning(
-                    f"No valid JSON packet received ({reader.malformed_lines} malformed line(s))."
-                )
+                if reader.received_lines == 0:
+                    st.sidebar.warning(
+                        "No serial data received. Check the selected COM port, 9600 baud, "
+                        "uploaded Arduino sketch, and close Serial Monitor."
+                    )
+                else:
+                    st.sidebar.warning(
+                        f"No valid JSON packet received ({reader.malformed_lines} malformed "
+                        f"of {reader.received_lines} received line(s))."
+                    )
         except Exception as exc:
             st.sidebar.error(f"Serial input unavailable: {exc}")
 

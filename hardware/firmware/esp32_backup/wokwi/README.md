@@ -1,13 +1,19 @@
-# BEST Topic 8C: Wokwi simulation (ESP32 + NTC + LDR, sensors-only)
+# ESP32 BACKUP ONLY: historical Wokwi simulation
 
-This folder simulates the BEST hardware before it is built. The ESP32 runs **the same firmware** as the real board (`sketch.ino` is a copy of `hardware/firmware/esp32_best_topic8c/esp32_best_topic8c.ino`).
+This archived folder simulates an earlier ESP32 version of the project. The
+current project hardware is Arduino Uno/Nano; this simulation does not run or
+validate the Arduino firmware and must not be presented as an Arduino test.
+`sketch.ino` is a copy of the archived ESP32 sketch.
 
 | Real circuit | Wokwi part | Pin |
 |---|---|---|
 | 3V3 – 10 kΩ – NTC – GND divider | NTC temperature sensor module (10 kΩ NTC, β 3950, with its own 10 kΩ to VCC) | GPIO34 (D34) |
 | 3V3 – 10 kΩ – LDR – GND divider | Photoresistor module (LDR with its own 10 kΩ to VCC) | GPIO35 (D35) |
 
-Both modules have the same divider orientation as the planned real wiring (fixed resistor to VCC, sensor to GND). The real build uses the team's confirmed nominal 10 kΩ thermistor with a 10 kΩ fixed resistor. Wokwi's 10 kΩ model is useful for software checks, but its beta value and ideal ADC do not validate the physical thermistor or ESP32.
+These parts and pins apply only to the ESP32 backup. Wokwi's model and ideal
+ADC do not validate the physical thermistor, the Arduino firmware, or sensor
+accuracy. The project still needs a verified 10 kΩ NTC; the pictured `10D-9`
+part appears to be a 10 Ω inrush limiter.
 
 ## Option A: wokwi.com (browser, nothing to install)
 
@@ -19,17 +25,17 @@ Both modules have the same divider orientation as the planned real wiring (fixed
 ## Option B: VS Code + dashboard (live link)
 
 1. Install the **Wokwi Simulator** extension in VS Code (free licence on first use).
-2. Open this `wokwi` folder (or F1 → "Wokwi: Select Config File" → `BEST/wokwi/wokwi.toml`).
-3. F1 → "Wokwi: Start Simulator" and keep the simulator tab visible. It loads the firmware compiled in `../build/esp32/`.
-4. From `E:\PBL\BEST`, run `py -m streamlit run best_topic8c\dashboard.py`.
-5. In the sidebar choose **Serial (ESP32)**, set the port to `rfc2217://localhost:4000` and click **Read serial sample**.
+2. Open this `wokwi` folder (or F1 → "Wokwi: Select Config File" → `hardware/firmware/esp32_backup/wokwi/wokwi.toml`).
+3. F1 → "Wokwi: Start Simulator" and keep the simulator tab visible. It loads the firmware compiled in `../../../../build/esp32/`.
+4. From PowerShell in `E:\PBL\BEST`, set `$env:BEST_CONFIG_PATH = "config_esp32_backup.json"` and run `py -m streamlit run best_topic8c\dashboard.py`.
+5. In the dashboard, select the Wokwi virtual serial port `rfc2217://localhost:4000`.
 
 ## Option C: command line (Wokwi CLI)
 
 1. Download `wokwi-cli-win-x64.exe` from https://github.com/wokwi/wokwi-cli/releases.
 2. Get a CI token at https://wokwi.com/dashboard/ci and set it for the session only (never save it in a project file):
    `$env:WOKWI_CLI_TOKEN = "<your token>"`
-3. From `E:\PBL\BEST\wokwi`: `wokwi-cli-win-x64.exe . --timeout 4000 --timeout-exit-code 0`
+3. From `E:\PBL\BEST\hardware\firmware\esp32_backup\wokwi`: `wokwi-cli-win-x64.exe . --timeout 4000 --timeout-exit-code 0`
 
 ## Expected readings
 
@@ -50,8 +56,10 @@ The simulated NTC codes agree with the divider calculation (2048 at 25 °C, 1614
 
 ## Limits of the simulation
 
-- Wokwi's ADC is ideal; the real ESP32 ADC is less linear near its ends. The NTC and LDR codes stay mid-range in normal use.
+- Wokwi's ADC is ideal; this historical simulation is software-only and not an Arduino or physical-sensor validation.
 - Label screenshots from here as **Wokwi simulation**, separate from bench measurements.
 
-If the sketch changes, recompile it (`arduino-cli` is inside the Arduino IDE: `%LOCALAPPDATA%\Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe`):
-`arduino-cli compile --fqbn esp32:esp32:esp32 --build-path build\esp32 hardware\firmware\esp32_best_topic8c`, then copy the sketch to `wokwi/sketch.ino`.
+If the backup sketch changes, compile it with the ESP32 core and copy it to
+`hardware\firmware\esp32_backup\wokwi\sketch.ino`. Do not use this command
+for the primary Arduino build:
+`& "$env:LOCALAPPDATA\Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe" compile --fqbn esp32:esp32:esp32 --build-path build\esp32 hardware\firmware\esp32_backup`.

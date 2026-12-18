@@ -1,4 +1,4 @@
-"""Preserve ESP32 serial lines verbatim and timestamp their receipt."""
+"""Preserve Arduino serial lines verbatim and timestamp their receipt."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def record_serial(
     timestamp_path: Path,
     *,
     duration_hours: float = 24.0,
-    baud: int = 115200,
+    baud: int = 9600,
 ) -> int:
     if duration_hours <= 0:
         raise ValueError("Recording duration must be positive")
@@ -58,7 +58,7 @@ def record_serial(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Record raw ESP32 JSON lines without parsing or modifying them."
+        description="Record raw Arduino JSON lines without parsing or modifying them."
     )
     parser.add_argument("--port", required=True, help="Serial port, e.g. COM3")
     parser.add_argument("--raw", required=True, type=Path, help="Raw JSONL output path")
@@ -69,7 +69,7 @@ def main() -> None:
         help="Separate CSV path for UTC receipt timestamps",
     )
     parser.add_argument("--duration-hours", type=float, default=24.0)
-    parser.add_argument("--baud", type=int, default=115200)
+    parser.add_argument("--baud", type=int, default=9600)
     args = parser.parse_args()
 
     count = record_serial(

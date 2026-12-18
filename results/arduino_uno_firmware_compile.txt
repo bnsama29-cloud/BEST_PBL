@@ -1,0 +1,11 @@
+Primary Arduino Uno firmware compile
+
+Command:
+Arduino IDE bundled CLI, FQBN arduino:avr:uno, build path build\uno
+
+Result: PASS
+Program storage: 2090 bytes (6% of 32256 bytes)
+Global variables: 228 bytes (11% of 2048 bytes); 1820 bytes remain for local variables
+
+This is a software compile only. No physical sensor readings or hardware
+validation are implied.

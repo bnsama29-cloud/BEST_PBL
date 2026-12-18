@@ -122,11 +122,12 @@ class SerialJsonReader:
     "rfc2217://localhost:4000" for the Wokwi simulator's virtual serial port.
     """
 
-    def __init__(self, port: str, baud: int = 115200, timeout_s: float = 0.5) -> None:
+    def __init__(self, port: str, baud: int = 9600, timeout_s: float = 0.5) -> None:
         self.port = port
         self.baud = baud
         self.timeout_s = timeout_s
         self.malformed_lines = 0
+        self.received_lines = 0
 
     def read_packet(self, attempts: int = 5) -> dict[str, Any] | None:
         try:
@@ -138,6 +139,7 @@ class SerialJsonReader:
                 line = connection.readline()
                 if not line:
                     continue
+                self.received_lines += 1
                 packet = parse_serial_line(line)
                 if packet is not None:
                     return packet

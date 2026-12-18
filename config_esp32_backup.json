@@ -1,18 +1,18 @@
 {
   "board": {
-    "label": "Arduino Uno/Nano"
+    "label": "ESP32 backup"
   },
   "adc": {
-    "bits": 10,
-    "vcc_v": 5.0
+    "bits": 12,
+    "vcc_v": 3.3
   },
   "sensors": {
     "ntc_r25_ohm": 10000.0,
     "ntc_beta_k": 3950.0,
     "ntc_t25_c": 25.0,
     "ntc_fixed_resistor_ohm": 10000.0,
-    "ldr_dark_adc": 975,
-    "ldr_bright_adc": 125,
+    "ldr_dark_adc": 3900,
+    "ldr_bright_adc": 500,
     "irradiance_proxy_max_w_m2": 1100.0
   },
   "pv_module": {
@@ -38,7 +38,7 @@
     "clear_samples": 3
   },
   "serial": {
-    "baud": 9600,
+    "baud": 115200,
     "timeout_s": 0.5
   }
 }

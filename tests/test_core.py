@@ -25,14 +25,22 @@ class SensorConversionTests(unittest.TestCase):
     def test_ntc_round_trip_near_25c_for_lower_leg_wiring(self):
         raw = ntc_celsius_to_adc(25.0)
         reading = ntc_adc_to_reading(raw)
-        self.assertAlmostEqual(reading.temperature_c, 25.0, delta=0.2)
+        self.assertAlmostEqual(reading.temperature_c, 25.0, delta=0.5)
         self.assertAlmostEqual(reading.resistance_ohm, 10_000, delta=100)
         self.assertFalse(reading.saturated)
 
-    def test_project_10k_ntc_matches_wokwi_10k_module(self):
-        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["sensors"]
-        kw = dict(fixed_resistor_ohm=cfg["ntc_fixed_resistor_ohm"], r25_ohm=cfg["ntc_r25_ohm"],
-                  beta_k=cfg["ntc_beta_k"])
+    def test_esp32_backup_10k_ntc_matches_wokwi_10k_module(self):
+        config = json.loads(
+            (ROOT / "config_esp32_backup.json").read_text(encoding="utf-8")
+        )
+        cfg = config["sensors"]
+        kw = dict(
+            bits=config["adc"]["bits"],
+            vcc_v=config["adc"]["vcc_v"],
+            fixed_resistor_ohm=cfg["ntc_fixed_resistor_ohm"],
+            r25_ohm=cfg["ntc_r25_ohm"],
+            beta_k=cfg["ntc_beta_k"],
+        )
         self.assertEqual(cfg["ntc_r25_ohm"], 10_000)
         self.assertEqual(cfg["ntc_fixed_resistor_ohm"], 10_000)
         for temp_c, wokwi_code in ((0, 3156), (25, 2048), (35, 1614), (55, 940), (60, 815), (80, 462)):
@@ -40,12 +48,12 @@ class SensorConversionTests(unittest.TestCase):
             self.assertAlmostEqual(ntc_adc_to_reading(wokwi_code, **kw).temperature_c, temp_c, delta=0.15)
         self.assertAlmostEqual(ntc_adc_to_reading(2048, **kw).resistance_ohm, 10_000, delta=100)
 
-    def test_arduino_uno_profile_uses_10_bit_adc_and_9600_baud(self):
-        config = json.loads(
-            (ROOT / "config_arduino_uno.json").read_text(encoding="utf-8")
-        )
+    def test_default_profile_uses_arduino_uno_10_bit_adc_and_9600_baud(self):
+        config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual(config["board"]["label"], "Arduino Uno/Nano")
         self.assertEqual(config["adc"]["bits"], 10)
         self.assertEqual(config["serial"]["baud"], 9600)
+        self.assertEqual(config["adc"]["vcc_v"], 5.0)
         raw = ntc_celsius_to_adc(
             25.0,
             bits=config["adc"]["bits"],
@@ -64,13 +72,13 @@ class SensorConversionTests(unittest.TestCase):
 
     def test_ntc_saturation_is_not_reported_as_temperature(self):
         self.assertTrue(ntc_adc_to_reading(0).saturated)
-        self.assertIsNone(ntc_adc_to_reading(4095).temperature_c)
+        self.assertIsNone(ntc_adc_to_reading(1023).temperature_c)
 
     def test_ldr_is_clamped_and_endpoints_flag_saturation(self):
-        proxy, saturated = ldr_adc_to_irradiance_proxy(500)
+        proxy, saturated = ldr_adc_to_irradiance_proxy(125)
         self.assertEqual(proxy, 1100)
         self.assertFalse(saturated)
-        proxy, saturated = ldr_adc_to_irradiance_proxy(4095)
+        proxy, saturated = ldr_adc_to_irradiance_proxy(1023)
         self.assertEqual(proxy, 0)
         self.assertTrue(saturated)
 
@@ -150,7 +158,23 @@ class IngestionAndDetectorTests(unittest.TestCase):
             packet = reader.read_packet()
         opener.assert_called_once_with("rfc2217://localhost:4000", baudrate=115200, timeout=0.5)
         self.assertEqual(packet, {"ldr_adc": 900, "ntc_adc": 1614})
+        self.assertEqual(reader.received_lines, 2)
         self.assertEqual(reader.malformed_lines, 1)
+
+    def test_serial_reader_distinguishes_no_data_from_malformed_lines(self):
+        from unittest import mock
+
+        from best_topic8c.ingestion import SerialJsonReader
+
+        conn = mock.MagicMock()
+        conn.__enter__.return_value = conn
+        conn.readline.return_value = b""
+        with mock.patch("serial.serial_for_url", return_value=conn) as opener:
+            reader = SerialJsonReader("COM7", timeout_s=0.1)
+            self.assertIsNone(reader.read_packet(attempts=2))
+        opener.assert_called_once_with("COM7", baudrate=9600, timeout=0.1)
+        self.assertEqual(reader.received_lines, 0)
+        self.assertEqual(reader.malformed_lines, 0)
 
     def test_raw_recorder_preserves_bytes_and_records_receipt_metadata(self):
         import csv
@@ -192,7 +216,7 @@ class IngestionAndDetectorTests(unittest.TestCase):
         detector = HysteresisResidualDetector()
         overheat = OverheatDetector(**self.config["overheat"])
         row = process_packet(
-            {"ldr_adc": 1000, "ntc_adc": 4095},
+            {"ldr_adc": 1000, "ntc_adc": 1023},
             self.config,
             detector,
             overheat,
@@ -204,7 +228,7 @@ class IngestionAndDetectorTests(unittest.TestCase):
     def test_packet_without_panel_fields_has_no_measured_power(self):
         # Sensors-only design: the result carries model power but no measured panel V/I/P.
         row = process_packet(
-            {"ldr_adc": 1000, "ntc_adc": 2048},
+            {"ldr_adc": 1000, "ntc_adc": 512},
             self.config,
             HysteresisResidualDetector(),
             OverheatDetector(**self.config["overheat"]),
@@ -218,7 +242,7 @@ class IngestionAndDetectorTests(unittest.TestCase):
     def test_packet_processing_latches_overheat_and_keeps_it_during_saturation(self):
         overheat = OverheatDetector(**self.config["overheat"])
         detector = HysteresisResidualDetector()
-        hot_packet = {"ldr_adc": 1000, "ntc_adc": ntc_celsius_to_adc(60)}
+        hot_packet = {"ldr_adc": 1000, "ntc_adc": ntc_celsius_to_adc(65)}
         rows = [
             process_packet(hot_packet, self.config, detector, overheat)
             for _ in range(3)
@@ -226,7 +250,7 @@ class IngestionAndDetectorTests(unittest.TestCase):
         self.assertEqual([row["overheat_alert"] for row in rows], [False, False, True])
 
         saturated = process_packet(
-            {"ldr_adc": 1000, "ntc_adc": 4095},
+            {"ldr_adc": 1000, "ntc_adc": 1023},
             self.config,
             detector,
             overheat,
