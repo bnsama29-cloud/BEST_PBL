@@ -122,26 +122,56 @@ class SerialJsonReader:
     "rfc2217://localhost:4000" for the Wokwi simulator's virtual serial port.
     """
 
-    def __init__(self, port: str, baud: int = 9600, timeout_s: float = 0.5) -> None:
+    def __init__(
+        self,
+        port: str,
+        baud: int = 9600,
+        timeout_s: float = 0.5,
+        *,
+        keep_open: bool = False,
+    ) -> None:
         self.port = port
         self.baud = baud
         self.timeout_s = timeout_s
+        self.keep_open = keep_open
+        self._connection: Any = None
         self.malformed_lines = 0
         self.received_lines = 0
+
+    def close(self) -> None:
+        """Close a retained serial connection, if one is open."""
+        if self._connection is not None:
+            self._connection.close()
+            self._connection = None
 
     def read_packet(self, attempts: int = 5) -> dict[str, Any] | None:
         try:
             import serial  # type: ignore[import-not-found]
         except ImportError as exc:
             raise RuntimeError("Serial input requires pyserial; install requirements.txt") from exc
-        with serial.serial_for_url(self.port, baudrate=self.baud, timeout=self.timeout_s) as connection:
-            for _ in range(attempts):
-                line = connection.readline()
-                if not line:
-                    continue
-                self.received_lines += 1
-                packet = parse_serial_line(line)
-                if packet is not None:
-                    return packet
-                self.malformed_lines += 1
+
+        if self.keep_open:
+            if self._connection is None or not getattr(self._connection, "is_open", True):
+                self._connection = serial.serial_for_url(
+                    self.port, baudrate=self.baud, timeout=self.timeout_s
+                )
+            return self._read_from_connection(self._connection, attempts)
+
+        with serial.serial_for_url(
+            self.port, baudrate=self.baud, timeout=self.timeout_s
+        ) as connection:
+            return self._read_from_connection(connection, attempts)
+
+    def _read_from_connection(
+        self, connection: Any, attempts: int
+    ) -> dict[str, Any] | None:
+        for _ in range(attempts):
+            line = connection.readline()
+            if not line:
+                continue
+            self.received_lines += 1
+            packet = parse_serial_line(line)
+            if packet is not None:
+                return packet
+            self.malformed_lines += 1
         return None

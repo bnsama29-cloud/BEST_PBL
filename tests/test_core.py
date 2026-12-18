@@ -176,6 +176,30 @@ class IngestionAndDetectorTests(unittest.TestCase):
         self.assertEqual(reader.received_lines, 0)
         self.assertEqual(reader.malformed_lines, 0)
 
+    def test_persistent_serial_reader_reuses_connection_until_closed(self):
+        from unittest import mock
+
+        from best_topic8c.ingestion import SerialJsonReader
+
+        connection = mock.MagicMock()
+        connection.is_open = True
+        connection.readline.side_effect = [
+            b'{"ldr_adc":300,"ntc_adc":500}\n',
+            b'{"ldr_adc":320,"ntc_adc":510}\n',
+        ]
+        with mock.patch("serial.serial_for_url", return_value=connection) as opener:
+            reader = SerialJsonReader("COM7", keep_open=True)
+            self.assertEqual(
+                reader.read_packet(), {"ldr_adc": 300, "ntc_adc": 500}
+            )
+            self.assertEqual(
+                reader.read_packet(), {"ldr_adc": 320, "ntc_adc": 510}
+            )
+            opener.assert_called_once_with("COM7", baudrate=9600, timeout=0.5)
+            reader.close()
+
+        connection.close.assert_called_once_with()
+
     def test_raw_recorder_preserves_bytes_and_records_receipt_metadata(self):
         import csv
         import tempfile

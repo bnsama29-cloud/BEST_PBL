@@ -75,9 +75,13 @@ upload fails. The sketch emits one JSON line per second at 9600 baud.
 In the dashboard, select **Serial (Arduino Uno/Nano)**. The serial-port field
 starts at COM7 based on the team's current Uno setup; change it to the port
 shown under Arduino IDE **Tools > Port** or Windows Device Manager if needed.
-Close Arduino Serial Monitor before reading from the dashboard. If it reports
-no serial data, check the selected port, 9600 baud, uploaded sketch, USB data
-cable, and that no other program has opened the port.
+Enable **Auto-read every 5 seconds** for continuous updates, or use **Read
+serial sample** to take one reading manually. Auto-read keeps the serial
+connection open and records one fresh packet every five seconds; the Arduino
+continues emitting packets once per second. Close Arduino Serial Monitor before
+reading from the dashboard. If it reports no serial data, check the selected
+port, 9600 baud, uploaded sketch, USB data cable, and that no other program has
+opened the port.
 
 See [hardware/circuit_wiring.md](hardware/circuit_wiring.md) and
 [hardware/validation.md](hardware/validation.md) before building.

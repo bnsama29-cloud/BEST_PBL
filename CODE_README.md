@@ -36,7 +36,10 @@ upload `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`, then
 choose **Serial (Arduino Uno/Nano)**. Firmware and dashboard baud must both be
 9600. The serial field defaults to COM7 for the team's current setup; select
 the actual port shown by Arduino IDE if it differs. Close Serial Monitor
-before the dashboard opens the port.
+before the dashboard opens the port. Enable **Auto-read every 5 seconds** for
+continuous sensor updates; the dashboard holds the serial connection open and
+adds one sample per refresh. Leave it unchecked to read individual samples
+manually.
 
 If the dashboard reports no serial data, check the COM port, 9600 baud,
 firmware upload, USB data cable, and whether another program is holding the
