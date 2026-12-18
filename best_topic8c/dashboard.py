@@ -12,6 +12,7 @@ import streamlit as st
 from best_topic8c.anomaly import HysteresisResidualDetector, OverheatDetector
 from best_topic8c.ingestion import SerialJsonReader, process_packet
 from best_topic8c.pv_model import estimate_pv, iv_pv_curves
+from best_topic8c.plotting import prepare_signal_history
 from best_topic8c.simulator import OfflineSimulator
 
 
@@ -140,10 +141,11 @@ with left:
     )
     st.plotly_chart(
         px.line(
-            data,
+            prepare_signal_history(data),
             x="timestamp",
-            y=["irradiance_proxy_w_m2", "cell_temp_est_c", "module_temp_c"],
-            labels={"value": "Value", "variable": "Signal"},
+            y="Value",
+            color="Signal",
+            labels={"Value": "Value", "Signal": "Signal"},
         ),
         width="stretch",
     )

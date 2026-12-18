@@ -3,9 +3,13 @@ import math
 from pathlib import Path
 import unittest
 
+import pandas as pd
+import plotly.express as px
+
 from best_topic8c.anomaly import HysteresisResidualDetector, OverheatDetector
 from best_topic8c.ingestion import parse_serial_line, process_packet
 from best_topic8c.pv_model import estimate_pv, iv_pv_curves
+from best_topic8c.plotting import prepare_signal_history
 from best_topic8c.sensors import (
     ldr_adc_to_irradiance_proxy,
     ntc_adc_to_reading,
@@ -72,6 +76,35 @@ class PVModelTests(unittest.TestCase):
         _, current, power = iv_pv_curves(estimate_pv(0, 25))
         self.assertEqual(float(max(current)), 0.0)
         self.assertEqual(float(max(power)), 0.0)
+
+
+class PlotPreparationTests(unittest.TestCase):
+    def test_signal_history_handles_missing_temperature_values(self):
+        samples = pd.DataFrame(
+            {
+                "timestamp": ["t1", "t2"],
+                "irradiance_proxy_w_m2": [100.0, 200.0],
+                "cell_temp_est_c": [30.0, 31.0],
+                "module_temp_c": [None, 29.0],
+            }
+        )
+
+        result = prepare_signal_history(samples)
+
+        self.assertEqual(len(result), 5)
+        self.assertEqual(
+            result["Signal"].value_counts().to_dict(),
+            {
+                "irradiance_proxy_w_m2": 2,
+                "cell_temp_est_c": 2,
+                "module_temp_c": 1,
+            },
+        )
+        self.assertTrue(pd.api.types.is_numeric_dtype(result["Value"]))
+        figure = px.line(
+            result, x="timestamp", y="Value", color="Signal"
+        )
+        self.assertEqual(len(figure.data), 3)
 
 
 class IngestionAndDetectorTests(unittest.TestCase):

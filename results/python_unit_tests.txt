@@ -1,4 +1,4 @@
-﻿test_hysteresis_trip_and_clear (test_core.IngestionAndDetectorTests.test_hysteresis_trip_and_clear) ... ok
+test_hysteresis_trip_and_clear (test_core.IngestionAndDetectorTests.test_hysteresis_trip_and_clear) ... ok
 test_packet_processing_latches_overheat_and_keeps_it_during_saturation (test_core.IngestionAndDetectorTests.test_packet_processing_latches_overheat_and_keeps_it_during_saturation) ... ok
 test_packet_without_panel_fields_has_no_measured_power (test_core.IngestionAndDetectorTests.test_packet_without_panel_fields_has_no_measured_power) ... ok
 test_process_packet_saturation_suppresses_residual (test_core.IngestionAndDetectorTests.test_process_packet_saturation_suppresses_residual) ... ok
@@ -12,12 +12,13 @@ test_curve_peak_matches_estimated_power (test_core.PVModelTests.test_curve_peak_
 test_dark_curve_is_zero (test_core.PVModelTests.test_dark_curve_is_zero) ... ok
 test_noct_and_power_at_stc_conditions (test_core.PVModelTests.test_noct_and_power_at_stc_conditions) ... ok
 test_relative_efficiency_uses_power_temperature_coefficient (test_core.PVModelTests.test_relative_efficiency_uses_power_temperature_coefficient) ... ok
+test_signal_history_handles_missing_temperature_values (test_core.PlotPreparationTests.test_signal_history_handles_missing_temperature_values) ... ok
 test_ldr_is_clamped_and_endpoints_flag_saturation (test_core.SensorConversionTests.test_ldr_is_clamped_and_endpoints_flag_saturation) ... ok
 test_ntc_round_trip_near_25c_for_lower_leg_wiring (test_core.SensorConversionTests.test_ntc_round_trip_near_25c_for_lower_leg_wiring) ... ok
 test_ntc_saturation_is_not_reported_as_temperature (test_core.SensorConversionTests.test_ntc_saturation_is_not_reported_as_temperature) ... ok
 test_project_10k_ntc_matches_wokwi_10k_module (test_core.SensorConversionTests.test_project_10k_ntc_matches_wokwi_10k_module) ... ok
-System.Management.Automation.RemoteException
+
 ----------------------------------------------------------------------
-Ran 18 tests in 0.245s
-System.Management.Automation.RemoteException
+Ran 19 tests in 0.534s
+
 OK
