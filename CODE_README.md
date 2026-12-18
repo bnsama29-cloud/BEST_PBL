@@ -7,6 +7,10 @@
   offline simulator.
 - `hardware/firmware/esp32_best_topic8c/`: ESP32 firmware (115200 baud,
   newline-delimited JSON, one sample per second).
+- `hardware/firmware/arduino_uno_topic8c/`: optional Uno/Nano ATmega328P
+  firmware (9600 baud, A0/A1, 10-bit ADC).
+- `config_arduino_uno.json`: matching 10-bit, 5 V processing and serial
+  profile for the Uno/Nano option.
 - `record_serial.py`: preserves received serial lines byte-for-byte and writes
   PC receipt timestamps to a separate CSV sidecar.
 - `wokwi/`: Wokwi diagram, firmware copy, project configuration, and simulator
@@ -31,10 +35,14 @@ py -m streamlit run best_topic8c\dashboard.py
 ```
 
 Choose **Offline simulator** in the sidebar for software-generated samples.
-For hardware, install the ESP32 Arduino core, flash
+For ESP32 hardware, install the ESP32 Arduino core, flash
 `hardware/firmware/esp32_best_topic8c/esp32_best_topic8c.ino`, then select
 **Serial (ESP32)** and choose the board's COM port. Close Arduino Serial
 Monitor before opening the same COM port in the dashboard.
+
+For an Uno/Nano, follow the alternate wiring and startup instructions in
+`README.md`; set `BEST_CONFIG_PATH=config_arduino_uno.json` before starting
+Streamlit and select the Uno/Nano serial source.
 
 ## Checks and data generation
 

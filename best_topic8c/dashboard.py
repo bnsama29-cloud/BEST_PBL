@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -20,7 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_config() -> dict:
-    with (ROOT / "config.json").open(encoding="utf-8") as file:
+    config_path = Path(os.environ.get("BEST_CONFIG_PATH", "config.json"))
+    if not config_path.is_absolute():
+        config_path = ROOT / config_path
+    with config_path.open(encoding="utf-8") as file:
         return json.load(file)
 
 
@@ -50,7 +54,8 @@ if "detector" not in st.session_state:
 if "overheat_detector" not in st.session_state:
     st.session_state.overheat_detector = create_overheat_detector(config)
 
-source = st.sidebar.radio("Data source", ["Offline simulator", "Serial (ESP32)"])
+serial_source_label = f"Serial ({config.get('board', {}).get('label', 'ESP32')})"
+source = st.sidebar.radio("Data source", ["Offline simulator", serial_source_label])
 ambient_default = st.sidebar.number_input("Ambient temperature (°C)", value=25.0, step=1.0)
 packet = None
 if source == "Offline simulator":

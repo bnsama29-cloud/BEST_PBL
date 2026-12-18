@@ -66,6 +66,34 @@ py -m streamlit run best_topic8c\dashboard.py
 In the sidebar, choose **Offline simulator** and generate samples, or choose
 **Serial (ESP32)** after wiring and flashing the firmware.
 
+### Optional Arduino Uno/Nano instead of ESP32
+
+An Uno/Nano with the ATmega328P can read both sensors on A0/A1, but it needs
+its own sketch and 10-bit ADC configuration. Unplug USB before rewiring:
+
+```text
+5V -- 10 kΩ fixed --+-- A0 -- 10 kΩ NTC -- GND
+                    +-- 100 nF -- GND
+5V -- 10 kΩ fixed --+-- A1 -- LDR -- GND
+```
+
+Follow the separate [Uno/Nano wiring notes](hardware/circuit_wiring.md).
+In Arduino IDE select **Arduino Uno** or **Arduino Nano (ATmega328P)** and
+upload `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`.
+For a classic Nano with an old bootloader, choose **ATmega328P (Old Bootloader)**
+if a normal upload fails. This sketch uses 9600 baud.
+
+Start the dashboard in the same Command Prompt with the matching 10-bit/5 V
+profile:
+
+```cmd
+set BEST_CONFIG_PATH=config_arduino_uno.json && py -m streamlit run best_topic8c\dashboard.py
+```
+
+Select **Serial (Arduino Uno/Nano)** in the dashboard and enter its COM port.
+Close Arduino Serial Monitor first. Do not select the Uno profile when using
+the ESP32; the ESP32 continues to use `config.json` and 115200 baud.
+
 ## Capture untouched serial data
 
 Keep the ESP32 connected to the PC, close Serial Monitor, and run from the

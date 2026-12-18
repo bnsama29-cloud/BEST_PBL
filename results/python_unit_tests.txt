@@ -13,12 +13,13 @@ test_dark_curve_is_zero (test_core.PVModelTests.test_dark_curve_is_zero) ... ok
 test_noct_and_power_at_stc_conditions (test_core.PVModelTests.test_noct_and_power_at_stc_conditions) ... ok
 test_relative_efficiency_uses_power_temperature_coefficient (test_core.PVModelTests.test_relative_efficiency_uses_power_temperature_coefficient) ... ok
 test_signal_history_handles_missing_temperature_values (test_core.PlotPreparationTests.test_signal_history_handles_missing_temperature_values) ... ok
+test_arduino_uno_profile_uses_10_bit_adc_and_9600_baud (test_core.SensorConversionTests.test_arduino_uno_profile_uses_10_bit_adc_and_9600_baud) ... ok
 test_ldr_is_clamped_and_endpoints_flag_saturation (test_core.SensorConversionTests.test_ldr_is_clamped_and_endpoints_flag_saturation) ... ok
 test_ntc_round_trip_near_25c_for_lower_leg_wiring (test_core.SensorConversionTests.test_ntc_round_trip_near_25c_for_lower_leg_wiring) ... ok
 test_ntc_saturation_is_not_reported_as_temperature (test_core.SensorConversionTests.test_ntc_saturation_is_not_reported_as_temperature) ... ok
 test_project_10k_ntc_matches_wokwi_10k_module (test_core.SensorConversionTests.test_project_10k_ntc_matches_wokwi_10k_module) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 0.534s
+Ran 20 tests in 0.844s
 
 OK

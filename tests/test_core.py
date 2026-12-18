@@ -40,6 +40,28 @@ class SensorConversionTests(unittest.TestCase):
             self.assertAlmostEqual(ntc_adc_to_reading(wokwi_code, **kw).temperature_c, temp_c, delta=0.15)
         self.assertAlmostEqual(ntc_adc_to_reading(2048, **kw).resistance_ohm, 10_000, delta=100)
 
+    def test_arduino_uno_profile_uses_10_bit_adc_and_9600_baud(self):
+        config = json.loads(
+            (ROOT / "config_arduino_uno.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(config["adc"]["bits"], 10)
+        self.assertEqual(config["serial"]["baud"], 9600)
+        raw = ntc_celsius_to_adc(
+            25.0,
+            bits=config["adc"]["bits"],
+            fixed_resistor_ohm=config["sensors"]["ntc_fixed_resistor_ohm"],
+            r25_ohm=config["sensors"]["ntc_r25_ohm"],
+            beta_k=config["sensors"]["ntc_beta_k"],
+        )
+        reading = ntc_adc_to_reading(
+            raw,
+            bits=config["adc"]["bits"],
+            fixed_resistor_ohm=config["sensors"]["ntc_fixed_resistor_ohm"],
+            r25_ohm=config["sensors"]["ntc_r25_ohm"],
+            beta_k=config["sensors"]["ntc_beta_k"],
+        )
+        self.assertAlmostEqual(reading.temperature_c, 25.0, delta=0.5)
+
     def test_ntc_saturation_is_not_reported_as_temperature(self):
         self.assertTrue(ntc_adc_to_reading(0).saturated)
         self.assertIsNone(ntc_adc_to_reading(4095).temperature_c)
