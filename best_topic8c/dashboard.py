@@ -58,7 +58,16 @@ serial_source_label = f"Serial ({config.get('board', {}).get('label', 'Arduino U
 source = st.sidebar.radio("Data source", ["Offline simulator", serial_source_label])
 ambient_default = st.sidebar.number_input("Ambient temperature (°C)", value=25.0, step=1.0)
 port = ""
-auto_read = False
+auto_update_label = (
+    "Auto-generate every 2 seconds"
+    if source == "Offline simulator"
+    else "Auto-read every 2 seconds"
+)
+auto_update = st.sidebar.checkbox(
+    auto_update_label,
+    value=True,
+    help="Automatically add a new sample every 2 seconds.",
+)
 read_requested = False
 generate_requested = False
 if source == "Offline simulator":
@@ -68,11 +77,6 @@ else:
         "Serial port",
         value="COM7",
         help="Arduino Uno port (currently COM7); check Tools > Port in Arduino IDE if it differs.",
-    )
-    auto_read = st.sidebar.checkbox(
-        "Auto-read every 2 seconds",
-        value=True,
-        help="Enabled by default for the selected serial source; polls every 2 seconds.",
     )
     read_requested = st.sidebar.button("Read serial sample", type="primary")
 
@@ -85,18 +89,18 @@ if generate_requested:
 if clear_requested:
     st.session_state.pending_clear_history = True
 
-if not auto_read:
+if not auto_update or source == "Offline simulator":
     live_reader = st.session_state.pop("live_serial_reader", None)
     if live_reader is not None:
         live_reader.close()
 
 
-@st.fragment(run_every="2s" if auto_read else None)
+@st.fragment(run_every="2s" if auto_update else None)
 def render_dashboard(
     selected_source: str,
     serial_port: str,
     ambient_temp: float,
-    continuous_serial: bool,
+    continuous_update: bool,
 ) -> None:
     should_read = st.session_state.pop("pending_manual_read", False)
     should_generate = st.session_state.pop("pending_offline_sample", False)
@@ -108,12 +112,16 @@ def render_dashboard(
         st.session_state.overheat_detector = create_overheat_detector(config)
 
     packet = None
-    if not clear_history and selected_source == "Offline simulator" and should_generate:
+    if (
+        not clear_history
+        and selected_source == "Offline simulator"
+        and (should_generate or continuous_update)
+    ):
         packet = st.session_state.simulator.next_packet()
     elif (
         not clear_history
         and selected_source != "Offline simulator"
-        and (should_read or continuous_serial)
+        and (should_read or continuous_update)
     ):
         try:
             serial_cfg = config["serial"]
@@ -122,7 +130,7 @@ def render_dashboard(
             clean_port = serial_port.strip()
             if not clean_port:
                 raise ValueError("Enter the Arduino COM port shown in Arduino IDE.")
-            if continuous_serial:
+            if continuous_update:
                 reader = st.session_state.get("live_serial_reader")
                 if reader is None or reader.port != clean_port or reader.baud != baud:
                     if reader is not None:
@@ -140,7 +148,7 @@ def render_dashboard(
                 )
             previous_lines = reader.received_lines
             previous_malformed = reader.malformed_lines
-            packet = reader.read_packet(discard_pending=continuous_serial)
+            packet = reader.read_packet(discard_pending=continuous_update)
             if packet is None:
                 new_lines = reader.received_lines - previous_lines
                 new_malformed = reader.malformed_lines - previous_malformed
@@ -177,8 +185,13 @@ def render_dashboard(
         except (ValueError, KeyError) as exc:
             st.error(f"Rejected input packet: {exc}")
 
-    if continuous_serial:
-        st.caption("Auto-reading one Arduino sample every 2 seconds.")
+    if continuous_update:
+        mode = (
+            "Generating synthetic samples"
+            if selected_source == "Offline simulator"
+            else "Auto-reading one Arduino sample"
+        )
+        st.caption(f"{mode} every 2 seconds.")
     if not st.session_state.samples:
         st.info("No samples yet. Read a serial sample or generate an offline sample to begin.")
         return
@@ -282,5 +295,5 @@ render_dashboard(
     source,
     port,
     float(ambient_default),
-    auto_read,
+    auto_update,
 )

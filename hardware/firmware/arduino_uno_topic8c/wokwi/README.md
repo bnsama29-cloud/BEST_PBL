@@ -34,8 +34,9 @@ temperature accuracy. Keep simulation records separate from bench readings.
    Wokwi simulator running. Changes to either simulated sensor should appear
    in the dashboard within about two seconds.
 
-The dashboard's **Offline simulator** is a separate software data source:
-select it instead to generate synthetic samples without Wokwi or hardware.
+The dashboard's **Offline simulator** is separate from Wokwi and generates
+synthetic samples every two seconds by default; those values do not come from
+Wokwi or hardware.
 Only one serial reader can use the Wokwi bridge at a time.
 
 ## Browser-only option

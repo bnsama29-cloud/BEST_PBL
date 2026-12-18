@@ -29,8 +29,9 @@ py -m pip install -r requirements.txt
 py -m streamlit run best_topic8c\dashboard.py
 ```
 
-Choose **Offline simulator** for software-generated samples. For Arduino
-hardware, wire the sensors as described in `hardware/circuit_wiring.md`,
+Choose **Offline simulator** for synthetic samples; it generates one every
+two seconds by default. For Arduino hardware, wire the sensors as described in
+`hardware/circuit_wiring.md`,
 upload `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`, then
 choose **Serial (Arduino Uno)**. Firmware and dashboard baud must both be
 9600. The serial field defaults to COM7 for the team's current setup; select
@@ -38,12 +39,12 @@ the actual port shown by Arduino IDE if it differs. Close Serial Monitor
 before the dashboard opens the port. **Auto-read every 2 seconds** is enabled
 by default for continuous sensor updates; the dashboard holds the serial
 connection open and adds one fresh sample per refresh, discarding packets
-between refreshes. For
-Wokwi, use `rfc2217://localhost:4000` as the serial port; changing a simulated
+between refreshes. For Wokwi, use `rfc2217://localhost:4000` as the serial port;
+changing a simulated
 sensor is reflected on the next dashboard refresh. Use `record_serial.py` to
 preserve every one-second packet; it cannot run at the
-same time as the dashboard because the COM port is exclusive. Leave auto-read
-unchecked to read individual samples manually.
+same time as the dashboard because the COM port is exclusive. Turn off
+auto-update to read individual samples manually.
 
 If the dashboard reports no serial data, check the COM port, 9600 baud,
 firmware upload, USB data cable, and whether another program is holding the

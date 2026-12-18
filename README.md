@@ -51,9 +51,10 @@ py -m pip install -r requirements.txt
 py -m streamlit run best_topic8c\dashboard.py
 ```
 
-In the sidebar, choose **Offline simulator** for software-generated samples,
-or **Serial (Arduino Uno)** after uploading the firmware and wiring the
-sensors.
+In the sidebar, **Offline simulator** generates synthetic samples automatically
+every two seconds by default. Choose **Serial (Arduino Uno)** to read real or
+Wokwi serial data; this also auto-reads every two seconds by default. Turn off
+the mode's auto-update checkbox to use the manual sample button.
 
 ### Arduino Uno wiring and firmware
 
@@ -74,9 +75,8 @@ IDE select **Arduino Uno**. The sketch emits one JSON line per second at
 In the dashboard, select **Serial (Arduino Uno)**. The serial-port field
 starts at COM7 based on the team's current Uno setup; change it to the port
 shown under Arduino IDE **Tools > Port** or Windows Device Manager if needed.
-**Auto-read every 2 seconds** is enabled by default for the serial source; turn
-it off to use **Read serial sample** manually. Auto-read keeps the serial
-connection open and records one fresh packet every two seconds; the Arduino
+For serial input, **Auto-read every 2 seconds** is enabled by default and keeps
+the serial connection open, recording one fresh packet each cycle; the Arduino
 continues emitting packets once per second, so packets between dashboard
 refreshes are discarded. This also applies to the Wokwi RFC2217 serial bridge.
 Use `record_serial.py` instead when you need every one-second raw packet; only
