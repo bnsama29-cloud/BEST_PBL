@@ -30,7 +30,9 @@ temperature accuracy. Keep simulation records separate from bench readings.
 
 4. Choose **Serial (Arduino Uno)**, enter
    `rfc2217://localhost:4000` as the serial port, and enable
-   **Auto-read every 5 seconds**. Keep the Wokwi simulator running.
+   **Auto-read every 2 seconds**. Keep the Wokwi simulator running. Changes
+   to either simulated sensor should appear in the dashboard within about
+   two seconds.
 
 The dashboard's **Offline simulator** is a separate software data source:
 select it instead to generate synthetic samples without Wokwi or hardware.

@@ -35,10 +35,12 @@ upload `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`, then
 choose **Serial (Arduino Uno)**. Firmware and dashboard baud must both be
 9600. The serial field defaults to COM7 for the team's current setup; select
 the actual port shown by Arduino IDE if it differs. Close Serial Monitor
-before the dashboard opens the port. Enable **Auto-read every 5 seconds** for
+before the dashboard opens the port. Enable **Auto-read every 2 seconds** for
 continuous sensor updates; the dashboard holds the serial connection open and
-adds one fresh sample per refresh, discarding packets between refreshes. Use
-`record_serial.py` to preserve every one-second packet; it cannot run at the
+adds one fresh sample per refresh, discarding packets between refreshes. For
+Wokwi, use `rfc2217://localhost:4000` as the serial port; changing a simulated
+sensor is reflected on the next dashboard refresh. Use `record_serial.py` to
+preserve every one-second packet; it cannot run at the
 same time as the dashboard because the COM port is exclusive. Leave auto-read
 unchecked to read individual samples manually.
 

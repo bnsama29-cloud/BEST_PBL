@@ -70,9 +70,9 @@ else:
         help="Arduino Uno port (currently COM7); check Tools > Port in Arduino IDE if it differs.",
     )
     auto_read = st.sidebar.checkbox(
-        "Auto-read every 5 seconds",
+        "Auto-read every 2 seconds",
         value=False,
-        help="Keep the Arduino serial connection open and add one fresh sample every 5 seconds.",
+        help="Keep the Arduino serial connection open and add one fresh sample every 2 seconds.",
     )
     read_requested = st.sidebar.button("Read serial sample", type="primary")
 
@@ -91,7 +91,7 @@ if not auto_read:
         live_reader.close()
 
 
-@st.fragment(run_every="5s" if auto_read else None)
+@st.fragment(run_every="2s" if auto_read else None)
 def render_dashboard(
     selected_source: str,
     serial_port: str,
@@ -178,7 +178,7 @@ def render_dashboard(
             st.error(f"Rejected input packet: {exc}")
 
     if continuous_serial:
-        st.caption("Auto-reading one Arduino sample every 5 seconds.")
+        st.caption("Auto-reading one Arduino sample every 2 seconds.")
     if not st.session_state.samples:
         st.info("No samples yet. Read a serial sample or generate an offline sample to begin.")
         return
