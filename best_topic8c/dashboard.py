@@ -54,7 +54,7 @@ if "detector" not in st.session_state:
 if "overheat_detector" not in st.session_state:
     st.session_state.overheat_detector = create_overheat_detector(config)
 
-serial_source_label = f"Serial ({config.get('board', {}).get('label', 'Arduino Uno/Nano')})"
+serial_source_label = f"Serial ({config.get('board', {}).get('label', 'Arduino Uno')})"
 source = st.sidebar.radio("Data source", ["Offline simulator", serial_source_label])
 ambient_default = st.sidebar.number_input("Ambient temperature (°C)", value=25.0, step=1.0)
 port = ""

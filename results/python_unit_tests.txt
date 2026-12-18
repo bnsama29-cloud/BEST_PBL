@@ -1,6 +1,7 @@
 test_hysteresis_trip_and_clear (test_core.IngestionAndDetectorTests.test_hysteresis_trip_and_clear) ... ok
 test_packet_processing_latches_overheat_and_keeps_it_during_saturation (test_core.IngestionAndDetectorTests.test_packet_processing_latches_overheat_and_keeps_it_during_saturation) ... ok
 test_packet_without_panel_fields_has_no_measured_power (test_core.IngestionAndDetectorTests.test_packet_without_panel_fields_has_no_measured_power) ... ok
+test_persistent_serial_reader_reuses_connection_until_closed (test_core.IngestionAndDetectorTests.test_persistent_serial_reader_reuses_connection_until_closed) ... ok
 test_process_packet_saturation_suppresses_residual (test_core.IngestionAndDetectorTests.test_process_packet_saturation_suppresses_residual) ... ok
 test_raw_recorder_preserves_bytes_and_records_receipt_metadata (test_core.IngestionAndDetectorTests.test_raw_recorder_preserves_bytes_and_records_receipt_metadata) ... ok
 test_serial_parser_rejects_malformed_and_non_object (test_core.IngestionAndDetectorTests.test_serial_parser_rejects_malformed_and_non_object) ... ok
@@ -14,13 +15,13 @@ test_dark_curve_is_zero (test_core.PVModelTests.test_dark_curve_is_zero) ... ok
 test_noct_and_power_at_stc_conditions (test_core.PVModelTests.test_noct_and_power_at_stc_conditions) ... ok
 test_relative_efficiency_uses_power_temperature_coefficient (test_core.PVModelTests.test_relative_efficiency_uses_power_temperature_coefficient) ... ok
 test_signal_history_handles_missing_temperature_values (test_core.PlotPreparationTests.test_signal_history_handles_missing_temperature_values) ... ok
+test_arduino_wokwi_sketch_matches_primary_firmware (test_core.SensorConversionTests.test_arduino_wokwi_sketch_matches_primary_firmware) ... ok
 test_default_profile_uses_arduino_uno_10_bit_adc_and_9600_baud (test_core.SensorConversionTests.test_default_profile_uses_arduino_uno_10_bit_adc_and_9600_baud) ... ok
-test_esp32_backup_10k_ntc_matches_wokwi_10k_module (test_core.SensorConversionTests.test_esp32_backup_10k_ntc_matches_wokwi_10k_module) ... ok
 test_ldr_is_clamped_and_endpoints_flag_saturation (test_core.SensorConversionTests.test_ldr_is_clamped_and_endpoints_flag_saturation) ... ok
 test_ntc_round_trip_near_25c_for_lower_leg_wiring (test_core.SensorConversionTests.test_ntc_round_trip_near_25c_for_lower_leg_wiring) ... ok
 test_ntc_saturation_is_not_reported_as_temperature (test_core.SensorConversionTests.test_ntc_saturation_is_not_reported_as_temperature) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 1.189s
+Ran 22 tests in 1.991s
 
 OK

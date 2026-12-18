@@ -59,7 +59,7 @@ def block_diagram():
     W, H = 2.6, 1.2
     box(ax, 1.6, 4.6, W, H, "NTC probe 10 kΩ\n(beta to confirm)\n10 kΩ div. + 100 nF", RED)
     box(ax, 1.6, 2.2, W, H, "LDR (GL5539)\nlight-level proxy\n10 kΩ divider", AMBER)
-    box(ax, 5.0, 3.4, 2.3, 2.1, "Arduino Uno/Nano\nATmega328P, 10-bit\nA0 / A1\n8-sample average", NAVY)
+    box(ax, 5.0, 3.4, 2.3, 2.1, "Arduino Uno\nATmega328P, 10-bit\nA0 / A1\n8-sample average", NAVY)
     box(ax, 8.0, 3.4, 2.0, 1.25, "USB serial\nJSON lines\n9600 bd, 1 Hz", NAVY)
     box(ax, 8.0, 1.1, 2.6, 1.5, "Python processing\nvalidate packet\nNTC β-model, LDR proxy\nNOCT model, residual", TEAL)
     box(ax, 11.6, 4.4, 1.9, 1.1, "Streamlit\ndashboard", RED)
@@ -121,7 +121,7 @@ def circuit_diagram():
     line(x - 0.24, 0.82, x + 0.24, 0.82)
     line(x - 0.12, 0.64, x + 0.12, 0.64)
     ax.text(x + 0.4, 2.0, "100 nF", ha="left", va="center", fontsize=10)
-    ax.text(6, 5.0, "Arduino Uno/Nano sensor dividers", ha="center", fontsize=16, color=NAVY)
+    ax.text(6, 5.0, "Arduino Uno sensor dividers", ha="center", fontsize=16, color=NAVY)
     ax.text(6, 0.05, "Use the measured fixed-resistor value and calibrated NTC constants in config.json.",
             ha="center", fontsize=10, color=GREY)
     fig.tight_layout()
@@ -140,7 +140,7 @@ def flowchart():
     ax.set_xlim(0, 12.5)
     ax.set_ylim(0, 11)
     ax.axis("off")
-    ax.text(2.6, 10.75, "Arduino Uno/Nano firmware", ha="center", fontsize=13, fontweight="bold", color=NAVY)
+    ax.text(2.6, 10.75, "Arduino Uno firmware", ha="center", fontsize=13, fontweight="bold", color=NAVY)
     ax.text(8.6, 10.75, "Python ingestion and dashboard (per packet)", ha="center", fontsize=13,
             fontweight="bold", color=TEAL)
     # firmware column

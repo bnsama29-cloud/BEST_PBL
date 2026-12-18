@@ -13,12 +13,12 @@ measurement has been performed.
   UTC receipt-time sidecar.
 - `report/figs/`: generated software diagrams and model plots. Block, circuit,
   and flow diagrams have 300 dpi PNG exports.
-- `esp32_backup_firmware_compile.txt`: historical ESP32 backup compile summary.
 - `arduino_uno_firmware_compile.txt`: primary Uno firmware compile summary.
 
 No Arduino, thermistor, LDR, or reference instrument has been physically
-validated. The Wokwi run is an ESP32 backup simulation and is not a test of
-the primary Arduino design. The CSV is simulated data, not raw hardware data.
+validated. The Arduino Uno Wokwi project uses simulated sensor inputs; the
+simulation is not physical validation. The CSV is simulated data, not raw
+hardware data.
 
 From `E:\PBL\BEST`, repeat:
 

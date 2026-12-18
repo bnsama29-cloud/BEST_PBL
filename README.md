@@ -6,7 +6,7 @@ Samrudh S Malali (1RV25EC178), and Sathvik Sanjeevakumar Kubakaddi
 
 ## Project status
 
-The Streamlit dashboard, offline simulator, Arduino Uno/Nano firmware, PV
+The Streamlit dashboard, offline simulator, Arduino Uno firmware, PV
 estimate, and software diagrams are available. The physical build, sensor
 calibration, one-day data log, and measured validation are still pending. No
 physical measurements, panel output, or set-up photos/videos are claimed.
@@ -24,7 +24,7 @@ until the correct sensor is identified and calibrated.
 
 ## What the software does
 
-- Reads the NTC on A0 and LDR on A1 using the Uno/Nano's 10-bit ADC and 5 V
+- Reads the NTC on A0 and LDR on A1 using the Uno's 10-bit ADC and 5 V
   reference. Firmware sends newline-delimited JSON at 9600 baud.
 - Converts the NTC using the beta equation and maps the LDR to an
   **uncalibrated light-level proxy**.
@@ -52,10 +52,10 @@ py -m streamlit run best_topic8c\dashboard.py
 ```
 
 In the sidebar, choose **Offline simulator** for software-generated samples,
-or **Serial (Arduino Uno/Nano)** after uploading the firmware and wiring the
+or **Serial (Arduino Uno)** after uploading the firmware and wiring the
 sensors.
 
-### Arduino Uno/Nano wiring and firmware
+### Arduino Uno wiring and firmware
 
 Unplug USB before wiring. Connect both sensor dividers to the board's 5V and
 GND rails:
@@ -68,11 +68,10 @@ GND rails:
 
 Use the sketch
 `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`. In Arduino
-IDE select **Arduino Uno** or **Arduino Nano (ATmega328P)**; for a classic
-Nano with an old bootloader, select **ATmega328P (Old Bootloader)** if normal
-upload fails. The sketch emits one JSON line per second at 9600 baud.
+IDE select **Arduino Uno**. The sketch emits one JSON line per second at
+9600 baud.
 
-In the dashboard, select **Serial (Arduino Uno/Nano)**. The serial-port field
+In the dashboard, select **Serial (Arduino Uno)**. The serial-port field
 starts at COM7 based on the team's current Uno setup; change it to the port
 shown under Arduino IDE **Tools > Port** or Windows Device Manager if needed.
 Enable **Auto-read every 5 seconds** for continuous updates, or use **Read
@@ -88,13 +87,13 @@ cable, and that no other program has opened the port.
 See [hardware/circuit_wiring.md](hardware/circuit_wiring.md) and
 [hardware/validation.md](hardware/validation.md) before building.
 
-### ESP32 backup
+### Wokwi simulation
 
-ESP32 is **not** the project hardware target. Its archived sketch and settings
-are kept in `hardware/firmware/esp32_backup/` and `config_esp32_backup.json`.
-The Wokwi project is an ESP32-only historical software simulation; it is not
-an Arduino test or evidence of hardware accuracy. Its sources are also stored
-under `hardware/firmware/esp32_backup/wokwi/`.
+The primary Arduino Uno firmware also has a local Wokwi project in
+`hardware/firmware/arduino_uno_topic8c/wokwi/`. It models the NTC and LDR with
+simulated sensor modules; follow that folder's README to run it and optionally
+connect its virtual serial port to the dashboard. Wokwi results are simulated
+and must not be reported as physical measurements.
 
 ## Capture untouched serial data
 
@@ -125,9 +124,9 @@ If `arduino-cli` is not on PATH, compile with the Arduino IDE's bundled CLI:
 & "$env:LOCALAPPDATA\Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe" compile --fqbn arduino:avr:uno hardware\firmware\arduino_uno_topic8c
 ```
 
-`results/offline_simulation.csv` is synthetic data, not raw experimental
-data. ESP32/Wokwi files are retained only as backup/reference. Do not present
-them as an Arduino hardware test.
+`results/offline_simulation.csv` and both Wokwi simulations are synthetic,
+not raw experimental data. Do not present simulation results as Arduino
+hardware measurements.
 
 ## Work still required
 

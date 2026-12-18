@@ -238,7 +238,7 @@ def code_block(path, size=8.5):
 heading("ABSTRACT")
 para("Small photovoltaic (PV) installations are rarely monitored, because a pyranometer and a "
      "calibrated logger cost more than the panel itself. This project designs a very low-cost, "
-     "offline-first condition monitor around an Arduino Uno/Nano, two sensors and two resistors. "
+     "offline-first condition monitor around an Arduino Uno, two sensors and two resistors. "
      "The circuit is designed for a nominal 10 kΩ NTC thermistor in a 10 kΩ divider and a GL5539 "
      "LDR in a 10 kΩ divider for an uncalibrated light-level proxy. The physical temperature sensor "
      "has not yet been verified; the pictured 10D-9 part appears to be a 10 Ω inrush limiter and is "
@@ -254,9 +254,9 @@ para("Small photovoltaic (PV) installations are rarely monitored, because a pyra
 para("Software checks include automated Python unit tests and an Arduino Uno firmware compile. "
      "Calculated NTC codes for the 10-bit Arduino ADC are near 512 at 25 °C, 403 at 35 °C, and 204 "
      "at 60 °C. These are design values, not measurements. A 360-sample offline simulation and a "
-     "software fault-injection test exercise the detector. An archived ESP32/Wokwi simulation is "
-     "retained only as backup software history and does not validate the Arduino hardware. No physical "
-     "measurements are available yet; all generated results are simulations, not experimental data.")
+     "software fault-injection test exercise the detector. An Arduino Uno Wokwi project is prepared "
+     "with simulated NTC and LDR inputs; it is not physical validation. No physical measurements are "
+     "available yet; generated results are simulations, not experimental data.")
 para([("Keywords: ", {"bold": True}), "photovoltaic monitoring, Arduino Uno, NTC thermistor, voltage divider, "
       "NOCT model, measurement uncertainty, hysteresis detector"])
 
@@ -306,14 +306,14 @@ para("Design a low-cost monitor that measures the temperature of a PV module and
      "laboratory stock, must state clearly which values are measured and which are estimated, and must be "
      "verifiable without hardware before the bench build.")
 heading("2.2 Objectives", 2)
-bullets(["Design the two sensor dividers for Arduino Uno/Nano A0 and A1, within the 0–5 V input range.",
+bullets(["Design the two sensor dividers for Arduino Uno A0 and A1, within the 0–5 V input range.",
          "Write firmware that samples both inputs once per second and sends JSON lines over USB.",
          "Implement in Python the sensor conversions, the NOCT temperature and power model, illustrative "
          "I–V and P–V curves and a hysteresis residual detector.",
          "Build a Streamlit dashboard and an offline simulator that produces the same packet format "
          "without hardware.",
-         "Verify the software with unit tests, an Arduino firmware compile and a software fault-injection test. "
-         "Treat archived ESP32/Wokwi output as backup-only.",
+         "Verify the software with unit tests, an Arduino firmware compile, offline simulation and a "
+         "software fault-injection test. Exercise the Arduino firmware with simulated Wokwi inputs.",
          "Prepare a bench validation and calibration procedure, an error budget and a safety note for the "
          "hardware stage."])
 heading("2.3 Scope", 2)
@@ -336,7 +336,7 @@ bullets(["Requirements: fewest parts, lab stock where possible, inputs within 0�
          "Preparation of the bench calibration procedure, error budget and safety note."])
 heading("3.2 Components", 2)
 table([["Qty", "Item", "Purpose"],
-       ["1", "Arduino Uno/Nano (ATmega328P) + USB data cable", "A0/A1 analog inputs, USB serial"],
+       ["1", "Arduino Uno (ATmega328P) + USB data cable", "A0/A1 analog inputs, USB serial"],
        ["1", "NTC thermistor, nominal 10 kΩ; beta to confirm", "Module temperature"],
        ["1", "GL5539 LDR (5 mm photoresistor)", "Light-level proxy"],
        ["1", "10 kΩ ¼ W resistor", "Fixed leg of the NTC divider"],
@@ -347,14 +347,14 @@ table([["Qty", "Item", "Purpose"],
       [0.6, 3.4, 2.5], "Planned bill of materials; verify parts and costs")
 heading("3.3 Software tools", 2)
 table([["Tool", "Use"],
-       ["Arduino IDE / arduino-cli (Arduino AVR core)", "Firmware build for Uno/Nano"],
+       ["Arduino IDE / arduino-cli (Arduino AVR core)", "Firmware build for Uno"],
        ["Python 3, unittest", "Conversions, model, detectors, recorder, simulator; automated unit tests"],
        ["Streamlit", "Dashboard (simulator or serial mode)"],
-       ["Wokwi ESP32 backup simulator", "Historical simulation only; not an Arduino test"],
+       ["Wokwi Arduino Uno simulator", "Simulated NTC/LDR inputs; software testing only"],
        ["matplotlib, pandas", "Figures and analysis of the simulation log"]],
       [3.0, 3.3], "Software tools")
 heading("3.4 Design decisions", 2)
-bullets(["A0 reads the NTC and A1 reads the LDR on the Uno/Nano 10-bit ADC.",
+bullets(["A0 reads the NTC and A1 reads the LDR on the Uno 10-bit ADC.",
          "Both sensors use the same circuit: a fixed resistor to 5 V and the sensor to ground. For the "
          "NTC the fixed resistor equals the nominal R₂₅ (10 kΩ), so the node sits near mid-scale (2.5 V) at 25 °C. "
          "The 3950 K beta value is provisional until the physical part is identified or calibrated. A 100 nF "
@@ -371,7 +371,7 @@ bullets(["A0 reads the NTC and A1 reads the LDR on the Uno/Nano 10-bit ADC.",
 # 4 ─ System design
 heading("4. SYSTEM DESIGN")
 heading("4.1 Block diagram", 2)
-para("Figure 1 shows the system. The two sensor dividers feed A0 and A1 of the Arduino Uno/Nano. The "
+para("Figure 1 shows the system. The two sensor dividers feed A0 and A1 of the Arduino Uno. The "
      "board sends one JSON packet per second over USB to a PC. The Python program validates each packet, converts it, "
      "runs the model and both detectors, and updates the dashboard and a CSV log. The offline simulator "
      "produces packets in the same format, so the whole software chain can be run without hardware.")
@@ -380,12 +380,12 @@ heading("4.2 Flowchart", 2)
 figure(FIGS / "fig_flowchart.png", "Flowchart: Arduino firmware (left) and per-packet Python processing (right)",
        width=6.0)
 heading("4.3 Circuit diagram", 2)
-figure(FIGS / "fig_circuit.png", "Circuit diagram: NTC and LDR dividers on Arduino Uno/Nano", width=4.6)
+figure(FIGS / "fig_circuit.png", "Circuit diagram: NTC and LDR dividers on Arduino Uno", width=4.6)
 table([["Pin", "Signal", "Circuit"],
        ["A0", "NTC", "5 V – 10 kΩ – node – NTC – GND; 100 nF node–GND"],
        ["A1", "LDR", "5 V – 10 kΩ – node – LDR – GND"],
        ["USB", "Serial", "JSON lines, 9600 baud, 1 Hz"]],
-      [1.7, 1.3, 3.3], "Arduino Uno/Nano pin allocation")
+      [1.7, 1.3, 3.3], "Arduino Uno pin allocation")
 heading("4.4 Working principle", 2)
 para([("Module temperature. ", {"bold": True}),
       "The NTC is the lower leg of a divider fed from 5 V, so its resistance follows from the 10-bit ADC code "
@@ -444,8 +444,8 @@ heading("5.1 Firmware", 2)
 para("The sketch (`hardware/firmware/arduino_uno_topic8c`) samples A0 and A1, averages eight 10-bit "
      "readings, and prints one JSON line every 1000 ms at 9600 baud, for example:")
 equation('{"ts_ms": 12000, "ntc_adc": 512, "ldr_adc": 300}')
-para("The primary firmware is compiled for `arduino:avr:uno`. The archived ESP32 sketch is retained "
-     "separately as backup and is not used by the Arduino build.")
+para("The firmware is compiled for `arduino:avr:uno`. The local Wokwi project uses this same compiled "
+     "sketch and models the NTC and LDR with simulated sensor modules.")
 heading("5.2 Python software", 2)
 table([["Module", "Function"],
        ["sensors.py", "NTC code → resistance → °C (β model), saturation flags; LDR code → bounded proxy"],
@@ -459,18 +459,15 @@ heading("5.3 Configuration", 2)
 para("All calibration constants are kept in config.json, so the values found on the bench (R25 and β from "
      "the calibration, the measured fixed resistors, the LDR dark and bright codes) can be entered without changing "
      "the code. The packet validator rejects malformed lines, non-object JSON and non-numeric or NaN values.")
-heading("5.4 Archived ESP32/Wokwi backup (not Arduino validation)", 2)
-para("The following Wokwi record belongs to an earlier ESP32 backup only. It is not a simulation of the "
-     "Arduino firmware and is not evidence that the physical sensors have been tested. The archived "
-     "firmware was run in the Wokwi ESP32 simulator (`hardware/firmware/esp32_backup/wokwi`) with the "
-     "Wokwi NTC temperature sensor (β = 3950) and photoresistor modules, using the earlier ESP32 "
-     "divider orientation. Wokwi's NTC module is a 10 kΩ part with a 10 kΩ fixed resistor. The Wokwi "
-     "run checks backup software behavior only; it does not validate the physical beta coefficient or "
-     "sensor accuracy. Runs were made with the Wokwi CLI, three seconds per setting, and serial lines "
-     "were processed by the Python pipeline.")
+heading("5.4 Arduino Uno Wokwi simulation", 2)
+para("A local Wokwi project is prepared in `hardware/firmware/arduino_uno_topic8c/wokwi`. It uses the "
+     "primary Uno firmware with Wokwi's NTC temperature sensor and photoresistor modules, each with a "
+     "simulated 10 kΩ divider. The serial bridge can feed simulated JSON packets to the dashboard. The "
+     "simulation has not yet been run and no Wokwi output is presented as a result. Wokwi models do not "
+     "validate the physical thermistor, LDR calibration, wiring, or measurement accuracy.")
 heading("5.5 Bench procedure (prepared for the hardware stage)", 2)
 bullets(["With USB unplugged, verify the NTC is nominally 10 kΩ at 25 °C and measure both fixed resistors on the DMM.",
-         "Flash the Uno/Nano sketch; confirm one JSON line per second at 9600 baud and an NTC code near 512 at 25 °C.",
+         "Flash the Uno sketch; confirm one JSON line per second at 9600 baud and an NTC code near 512 at 25 °C.",
          "Calibrate the thermistor against a thermometer at three temperatures (cold, room, warm water), fit R25 and β, and compare "
          "the converted temperature with the thermometer at three or more points.",
          "Record the LDR code covered and in direct sun, enter them as the dark and bright codes, and confirm the trend of the proxy.",
@@ -480,28 +477,20 @@ bullets(["With USB unplugged, verify the NTC is nominally 10 kΩ at 25 °C and m
 heading("6. RESULTS AND DISCUSSION")
 heading("6.1 Software verification", 2)
 table([["Check", "Result"],
-       ["Python unit tests (21)", "All pass"],
+       ["Python unit tests (22)", "All pass"],
        ["Python compile check", "Pass"],
        ["Arduino Uno firmware compile (arduino:avr:uno)", "Pass; see compile log"],
-       ["ESP32/Wokwi backup", "Archived software simulation only; not Arduino validation"]],
+       ["Arduino Uno Wokwi project", "Prepared; simulation run and output capture pending"]],
       [3.2, 3.1], "Software verification results")
 para("The unit tests cover the NTC round trip at 25 °C, saturation handling, LDR clamping, the NOCT model "
      "at standard conditions, the curve peak, the dark curve, malformed serial lines, the serial reader, "
      "the residual and over-temperature detector trip/clear behavior, the simulator packets, and the nominal 10 kΩ thermistor conversion. The log is in Appendix B.")
-heading("6.2 Archived ESP32/Wokwi simulation (backup only)", 2)
-table([["Archived Wokwi setting", "ESP32 JSON line", "Backup dashboard result (ambient 25 °C)"],
-       ["55 °C, 1000 lux (default)", "ntc 940, ldr 680", "55.0 °C; proxy 1042 W/m²; T_cell 57.6 °C; r = −2.6 °C, normal"],
-       ["35 °C, 1000 lux", "ntc 1614, ldr 680", "35.0 °C; r = −22.6 °C, alarm after 3 samples"],
-       ["25 °C, 100 lux", "ntc 2048, ldr 2045", "25.0 °C; proxy 600 W/m²; P_est 0.555 W"],
-       ["60 °C, 10 000 lux", "ntc 815, ldr 156", "60.0 °C; proxy 1100 W/m² (clamped); provisional overheat alert after 3 samples"],
-       ["0 °C, 1 lux", "ntc 3156, ldr 3938", "0.0 °C; proxy 0 (dark); P_est 0 W"],
-       ["80 °C, 50 000 lux", "ntc 462, ldr 52", "80.0 °C; r = +20.6 °C; residual and overheat alerts"]],
-      [1.6, 1.4, 3.3], "Historical ESP32 backup simulation; not Arduino results")
-para("The archived ESP32 NTC codes agree with the historical 12-bit divider calculation for 0–80 °C. "
-     "Those values do not apply to the current Arduino configuration. In this backup simulation the "
-     "light proxy is clamped at both ends, and in the 80 °C case the detector raised the flag on the third one-second "
-     "packet, as specified, and at the default 55 °C it stayed normal. Wokwi's ADC is ideal. These "
-     "historical runs do not test the Arduino firmware or physical sensor accuracy.")
+heading("6.2 Arduino Uno Wokwi simulation", 2)
+para("The Arduino Uno Wokwi project is prepared but has not yet been run for this report. Therefore, no "
+     "Wokwi-generated sensor values are included as results. When run, record the simulator settings and "
+     "JSON lines separately from hardware measurements. These simulated sensor values can exercise the "
+     "firmware and dashboard pipeline, but Wokwi's ideal ADC and sensor models do not establish physical "
+     "calibration or accuracy.")
 heading("6.3 Offline simulation of one daylight cycle", 2)
 figure(FIGS / "fig_sim_day.png", "Offline simulator output: light proxy, temperatures and model power over one "
        "compressed daylight cycle (software data)", width=6.4)
@@ -548,8 +537,9 @@ table([["Source", "Size", "Effect", "Handling"],
       [1.7, 1.4, 1.4, 1.8], "Measurement error sources and their handling", size=9.5)
 heading("6.7 Discussion", 2)
 para("The software results show that the design is internally consistent: the sensor equations, the "
-     "model and the detector behave as calculated, and the Arduino firmware compiles. The archived "
-     "ESP32 simulation is separate backup evidence and does not validate the current target. These checks "
+     "model and the detector behave as calculated, and the Arduino firmware compiles. The prepared "
+     "Wokwi simulation can exercise the current firmware with simulated inputs but does not validate "
+     "physical sensors. These checks "
      "cannot show the accuracy of the real sensors. The largest expected "
      "errors are the thermistor constants and the fixed-resistor tolerance; both are removed by the thermometer "
      "calibration and one DMM measurement. Removing the panel-voltage channel made the build much "
@@ -558,7 +548,7 @@ para("The software results show that the design is internally consistent: the se
 # 7 ─ Conclusion
 heading("7. CONCLUSION AND FUTURE SCOPE")
 heading("7.1 Conclusion", 2)
-para("A PV condition monitor has been designed around an Arduino Uno/Nano, a required nominal 10 kΩ "
+para("A PV condition monitor has been designed around an Arduino Uno, a required nominal 10 kΩ "
      "thermistor, an LDR, two 10 kΩ fixed resistors and one capacitor. The physical thermistor is not "
      "yet verified, and no hardware measurements have been collected. The Python software converts "
      "readings, estimates expected temperature and power with the NOCT model, distinguishes estimates "
@@ -588,13 +578,13 @@ refs = ["E. Skoplaki and J. A. Palyvos, “On the temperature dependence of phot
         "IEC 61853-1: PV module performance testing and energy rating.",
         "RV College of Engineering, Basic Electrical Engineering / Foundations of Engineering Measurements "
         "laboratory manual (Experiment 9: thermistor characterisation), 2025.",
-        "Wokwi, “ESP32 simulation” and “Wokwi CLI” documentation, docs.wokwi.com (archived backup simulation only)."]
+        "Wokwi documentation for the Arduino Uno, NTC temperature sensor and photoresistor simulator components, docs.wokwi.com."]
 for i, r in enumerate(refs, 1):
     para(f"[{i}]  {r}", space_after=4, line=1.3, align=WD_ALIGN_PARAGRAPH.LEFT)
 
 # Appendix
 heading("APPENDIX")
-heading("A. Arduino Uno/Nano firmware", 2)
+heading("A. Arduino Uno firmware", 2)
 code_block(BEST / "hardware" / "firmware" / "arduino_uno_topic8c" / "arduino_uno_topic8c.ino")
 heading("B. Python unit test log", 2)
 code_block(BEST / "results" / "python_unit_tests.txt", size=7.5)

@@ -1,6 +1,6 @@
 {
   "board": {
-    "label": "Arduino Uno/Nano"
+    "label": "Arduino Uno"
   },
   "adc": {
     "bits": 10,

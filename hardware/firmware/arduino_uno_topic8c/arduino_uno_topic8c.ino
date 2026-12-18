@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-// Arduino Uno/Nano (ATmega328P): 5 V dividers, A0 = NTC, A1 = LDR.
+// Arduino Uno (ATmega328P): 5 V dividers, A0 = NTC, A1 = LDR.
 // Each output is the average of eight 10-bit ADC readings, once per second.
 static const uint8_t NTC_PIN = A0;
 static const uint8_t LDR_PIN = A1;

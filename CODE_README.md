@@ -4,16 +4,15 @@
 
 - `best_topic8c/`: Streamlit dashboard, packet ingestion, sensor conversions,
   PV estimate, anomaly detectors, and offline simulator.
-- `hardware/firmware/arduino_uno_topic8c/`: primary Arduino Uno/Nano firmware
+- `hardware/firmware/arduino_uno_topic8c/`: Arduino Uno firmware
   (9600 baud, A0/A1, 10-bit ADC).
 - `config.json`: primary 10-bit, 5 V, 9600-baud Arduino profile. The NTC beta,
   LDR endpoints, PV nameplate values, and alert limits are provisional.
 - `record_serial.py`: preserves received serial lines byte-for-byte and writes
   PC receipt timestamps to a separate CSV sidecar.
-- `hardware/firmware/esp32_backup/` and `config_esp32_backup.json`: retained
-  ESP32 firmware/configuration, not the current project target.
-- `hardware/firmware/esp32_backup/wokwi/`: historical ESP32-only simulation;
-  not a test of the Arduino firmware or physical hardware.
+- `hardware/firmware/arduino_uno_topic8c/wokwi/`: local Arduino Uno Wokwi
+  project using the primary firmware and simulated NTC/LDR modules. It can
+  stream simulated serial to the dashboard but is not physical validation.
 - `report/`: offline CSV, figure-generation, and draft report-generation
   scripts. The report builder needs the faculty template in the project root;
   its output still requires the final IEEE format and real results.
@@ -33,7 +32,7 @@ py -m streamlit run best_topic8c\dashboard.py
 Choose **Offline simulator** for software-generated samples. For Arduino
 hardware, wire the sensors as described in `hardware/circuit_wiring.md`,
 upload `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`, then
-choose **Serial (Arduino Uno/Nano)**. Firmware and dashboard baud must both be
+choose **Serial (Arduino Uno)**. Firmware and dashboard baud must both be
 9600. The serial field defaults to COM7 for the team's current setup; select
 the actual port shown by Arduino IDE if it differs. Close Serial Monitor
 before the dashboard opens the port. Enable **Auto-read every 5 seconds** for

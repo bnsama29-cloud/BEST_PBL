@@ -29,28 +29,9 @@ class SensorConversionTests(unittest.TestCase):
         self.assertAlmostEqual(reading.resistance_ohm, 10_000, delta=100)
         self.assertFalse(reading.saturated)
 
-    def test_esp32_backup_10k_ntc_matches_wokwi_10k_module(self):
-        config = json.loads(
-            (ROOT / "config_esp32_backup.json").read_text(encoding="utf-8")
-        )
-        cfg = config["sensors"]
-        kw = dict(
-            bits=config["adc"]["bits"],
-            vcc_v=config["adc"]["vcc_v"],
-            fixed_resistor_ohm=cfg["ntc_fixed_resistor_ohm"],
-            r25_ohm=cfg["ntc_r25_ohm"],
-            beta_k=cfg["ntc_beta_k"],
-        )
-        self.assertEqual(cfg["ntc_r25_ohm"], 10_000)
-        self.assertEqual(cfg["ntc_fixed_resistor_ohm"], 10_000)
-        for temp_c, wokwi_code in ((0, 3156), (25, 2048), (35, 1614), (55, 940), (60, 815), (80, 462)):
-            self.assertAlmostEqual(ntc_celsius_to_adc(temp_c, **kw), wokwi_code, delta=1)
-            self.assertAlmostEqual(ntc_adc_to_reading(wokwi_code, **kw).temperature_c, temp_c, delta=0.15)
-        self.assertAlmostEqual(ntc_adc_to_reading(2048, **kw).resistance_ohm, 10_000, delta=100)
-
     def test_default_profile_uses_arduino_uno_10_bit_adc_and_9600_baud(self):
         config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-        self.assertEqual(config["board"]["label"], "Arduino Uno/Nano")
+        self.assertEqual(config["board"]["label"], "Arduino Uno")
         self.assertEqual(config["adc"]["bits"], 10)
         self.assertEqual(config["serial"]["baud"], 9600)
         self.assertEqual(config["adc"]["vcc_v"], 5.0)
@@ -69,6 +50,42 @@ class SensorConversionTests(unittest.TestCase):
             beta_k=config["sensors"]["ntc_beta_k"],
         )
         self.assertAlmostEqual(reading.temperature_c, 25.0, delta=0.5)
+
+    def test_arduino_wokwi_sketch_matches_primary_firmware(self):
+        primary = (
+            ROOT
+            / "hardware"
+            / "firmware"
+            / "arduino_uno_topic8c"
+            / "arduino_uno_topic8c.ino"
+        )
+        simulated = (
+            ROOT
+            / "hardware"
+            / "firmware"
+            / "arduino_uno_topic8c"
+            / "wokwi"
+            / "sketch.ino"
+        )
+        self.assertEqual(primary.read_bytes(), simulated.read_bytes())
+
+    def test_arduino_wokwi_sketch_matches_primary_firmware(self):
+        primary = (
+            ROOT
+            / "hardware"
+            / "firmware"
+            / "arduino_uno_topic8c"
+            / "arduino_uno_topic8c.ino"
+        )
+        simulated = (
+            ROOT
+            / "hardware"
+            / "firmware"
+            / "arduino_uno_topic8c"
+            / "wokwi"
+            / "sketch.ino"
+        )
+        self.assertEqual(primary.read_bytes(), simulated.read_bytes())
 
     def test_ntc_saturation_is_not_reported_as_temperature(self):
         self.assertTrue(ntc_adc_to_reading(0).saturated)
@@ -144,8 +161,7 @@ class IngestionAndDetectorTests(unittest.TestCase):
             cls.config = json.load(file)
 
     def test_serial_reader_opens_urls_and_skips_malformed_lines(self):
-        # Wokwi exposes the ESP32 serial port as rfc2217://localhost:4000; the
-        # reader must open it (and plain COM ports) through serial_for_url.
+        # Wokwi exposes a serial bridge URL as well as plain COM ports.
         from unittest import mock
 
         from best_topic8c.ingestion import SerialJsonReader
@@ -154,9 +170,9 @@ class IngestionAndDetectorTests(unittest.TestCase):
         conn.__enter__.return_value = conn
         conn.readline.side_effect = [b"", b"{bad", b'{"ldr_adc":900,"ntc_adc":1614}\n']
         with mock.patch("serial.serial_for_url", return_value=conn) as opener:
-            reader = SerialJsonReader("rfc2217://localhost:4000", baud=115200, timeout_s=0.5)
+            reader = SerialJsonReader("rfc2217://localhost:4000", timeout_s=0.5)
             packet = reader.read_packet()
-        opener.assert_called_once_with("rfc2217://localhost:4000", baudrate=115200, timeout=0.5)
+        opener.assert_called_once_with("rfc2217://localhost:4000", baudrate=9600, timeout=0.5)
         self.assertEqual(packet, {"ldr_adc": 900, "ntc_adc": 1614})
         self.assertEqual(reader.received_lines, 2)
         self.assertEqual(reader.malformed_lines, 1)

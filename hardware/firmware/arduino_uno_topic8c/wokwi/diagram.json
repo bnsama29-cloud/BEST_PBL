@@ -4,81 +4,77 @@
   "editor": "wokwi",
   "parts": [
     {
-      "type": "wokwi-esp32-devkit-v1",
-      "id": "esp",
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
       "top": 0,
-      "left": 0,
+      "left": 120,
       "attrs": {}
     },
     {
       "type": "wokwi-ntc-temperature-sensor",
       "id": "ntc1",
-      "top": -120,
-      "left": -260,
+      "top": -110,
+      "left": -250,
       "attrs": {
-        "temperature": "55",
+        "temperature": "25",
         "beta": "3950"
       }
     },
     {
       "type": "wokwi-photoresistor-sensor",
       "id": "ldr1",
-      "top": 20,
-      "left": -330,
+      "top": 90,
+      "left": -320,
       "attrs": {
-        "lux": "1000"
+        "lux": "1000",
+        "rl10": "50",
+        "gamma": "0.7"
       }
     }
   ],
   "connections": [
     [
-      "esp:TX0",
-      "$serialMonitor:RX",
-      "",
-      []
-    ],
-    [
-      "esp:RX0",
-      "$serialMonitor:TX",
-      "",
-      []
-    ],
-    [
+      "uno:5V",
       "ntc1:VCC",
-      "esp:3V3",
       "red",
       []
     ],
     [
+      "uno:GND.1",
       "ntc1:GND",
-      "esp:GND.1",
       "black",
       []
     ],
     [
       "ntc1:OUT",
-      "esp:D34",
+      "uno:A0",
       "green",
       []
     ],
     [
+      "uno:5V",
       "ldr1:VCC",
-      "esp:3V3",
       "red",
       []
     ],
     [
+      "uno:GND.1",
       "ldr1:GND",
-      "esp:GND.1",
       "black",
       []
     ],
     [
       "ldr1:AO",
-      "esp:D35",
+      "uno:A1",
       "orange",
       []
     ]
   ],
+  "serialMonitor": {
+    "collapse": false,
+    "convertEol": false,
+    "display": "always",
+    "newline": "lf"
+  },
   "dependencies": {}
 }

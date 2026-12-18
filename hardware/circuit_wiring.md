@@ -1,4 +1,4 @@
-# Arduino Uno/Nano sensor wiring (sensors-only version)
+# Arduino Uno sensor wiring (sensors-only version)
 
 Use the Arduino board's **5V** and GND rails for both dividers. Unplug USB
 before wiring or changing connections.
@@ -31,10 +31,11 @@ before wiring or changing connections.
 - **LDR (A1):** brighter light generally lowers the ADC code. The software
   maps it to a bounded light proxy, not calibrated W/m². Record dark and
   bright codes and update `ldr_dark_adc` and `ldr_bright_adc`.
-- The Uno/Nano ADC is 10-bit (0–1023), and its analog input must stay within
+- The Uno ADC is 10-bit (0–1023), and its analog input must stay within
   GND and 5V. Do not connect panel voltage to the analog pins.
 - Firmware JSON lines are sent at 9600 baud, once per second.
 
-The ESP32 schematic and settings are retained only in
-`hardware/firmware/esp32_backup/`. Its Wokwi project cannot validate this
-Arduino wiring.
+The local Arduino Uno Wokwi project in
+`hardware/firmware/arduino_uno_topic8c/wokwi/` models the analog sensor modules
+and primary firmware, but it does not verify physical wiring or sensor
+accuracy.

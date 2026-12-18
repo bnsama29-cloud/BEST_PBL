@@ -1,4 +1,4 @@
-# Arduino Uno/Nano hardware validation procedure
+# Arduino Uno hardware validation procedure
 
 This procedure is pending. No physical hardware has yet been confirmed or
 calibrated; expected values below are calculations, not measured results.
@@ -8,7 +8,7 @@ calibrated; expected values below are calculations, not measured results.
    approximately 10 Ω inrush-current limiter, not a sensing thermistor; do
    not install it as the temperature probe. With USB unplugged, verify the
    fixed resistors on a multimeter.
-2. Wire the Uno/Nano as in `circuit_wiring.md`, flash
+2. Wire the Uno as in `circuit_wiring.md`, flash
    `hardware/firmware/arduino_uno_topic8c/arduino_uno_topic8c.ino`, and use
    9600 baud. Expect one JSON line per second with `ntc_adc` and `ldr_adc`.
 3. If R25 and the fixed resistor are both 10 kΩ, the ideal NTC code is near
@@ -35,5 +35,6 @@ calibrated; expected values below are calculations, not measured results.
 
 Record actual instrument make/model, measured resistor values, calibration
 table, sampling interval, date/time, and conditions. Compare model and
-measured values only after collecting real data. The ESP32/Wokwi backup is
-not an Arduino hardware validation.
+measured values only after collecting real data. The Arduino Uno Wokwi project
+can exercise the firmware with simulated sensor inputs, but it is not hardware
+validation.

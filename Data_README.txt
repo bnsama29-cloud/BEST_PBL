@@ -23,7 +23,7 @@ records PC UTC receipt timestamps in a separate CSV sidecar. The sidecar is
 not a sensor clock; firmware timestamps are elapsed milliseconds since boot.
 Data owner/contact: Team 8C; update this record before making the data archive.
 
-Primary data-acquisition target: Arduino Uno/Nano, A0 NTC and A1 LDR, JSON
+Primary data-acquisition target: Arduino Uno, A0 NTC and A1 LDR, JSON
 serial at 9600 baud. The NTC must be nominally 10 kOhm at 25 C; the pictured
 10D-9 part appears to be a 10 Ohm inrush limiter and has not been accepted as
 a temperature sensor. Verify the actual part before collecting calibration

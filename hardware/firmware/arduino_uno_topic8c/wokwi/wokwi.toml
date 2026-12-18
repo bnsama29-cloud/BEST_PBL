@@ -1,0 +1,6 @@
+# Open this folder in VS Code and start the Wokwi Simulator extension.
+[wokwi]
+version = 1
+firmware = "../../../../build/arduino_uno/arduino_uno_topic8c.ino.hex"
+elf = "../../../../build/arduino_uno/arduino_uno_topic8c.ino.elf"
+rfc2217ServerPort = 4000

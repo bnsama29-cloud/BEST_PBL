@@ -1,4 +1,4 @@
-"""ADC conversions for the Arduino Uno/Nano divider circuits."""
+"""ADC conversions for the Arduino Uno divider circuits."""
 
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
 ## Objective
 
 Build an offline-first photovoltaic monitoring dashboard using an Arduino
-Uno/Nano, a nominal 10 kOhm NTC thermistor, and an LDR. Use 10 kOhm fixed
+Uno, a nominal 10 kOhm NTC thermistor, and an LDR. Use 10 kOhm fixed
 resistors for both sensor dividers. Estimate PV output with a deterministic
 NOCT model and relative efficiency versus temperature, visualize illustrative
 I-V/P-V curves, and show persistent temperature-model residual and
@@ -11,7 +11,7 @@ over-temperature alerts.
 
 ## Scope and limits
 
-- The Arduino Uno/Nano with ATmega328P is the only primary hardware target:
+- The Arduino Uno with ATmega328P is the only hardware target:
   A0/A1, 10-bit ADC, 5 V, 9600-baud serial.
 - The offline simulator supports software development without hardware.
 - The LDR output is an uncalibrated light-level proxy, not a pyranometer.
@@ -23,7 +23,8 @@ over-temperature alerts.
 - The 60 C trip / 55 C clear thresholds are provisional and must be checked
   against the selected panel datasheet.
 - Hardware results, calibration data, and setup evidence are pending.
-- ESP32 firmware/config and its Wokwi simulation are backup/reference only.
+- An Arduino Uno Wokwi project exercises the primary firmware with simulated
+  inputs; it is software-only and does not replace physical validation.
 
 ## Acceptance criteria
 
