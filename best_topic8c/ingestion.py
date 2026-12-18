@@ -144,7 +144,9 @@ class SerialJsonReader:
             self._connection.close()
             self._connection = None
 
-    def read_packet(self, attempts: int = 5) -> dict[str, Any] | None:
+    def read_packet(
+        self, attempts: int = 5, *, discard_pending: bool = False
+    ) -> dict[str, Any] | None:
         try:
             import serial  # type: ignore[import-not-found]
         except ImportError as exc:
@@ -155,6 +157,8 @@ class SerialJsonReader:
                 self._connection = serial.serial_for_url(
                     self.port, baudrate=self.baud, timeout=self.timeout_s
                 )
+            if discard_pending:
+                self._connection.reset_input_buffer()
             return self._read_from_connection(self._connection, attempts)
 
         with serial.serial_for_url(

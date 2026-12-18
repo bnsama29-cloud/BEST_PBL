@@ -140,7 +140,7 @@ def render_dashboard(
                 )
             previous_lines = reader.received_lines
             previous_malformed = reader.malformed_lines
-            packet = reader.read_packet()
+            packet = reader.read_packet(discard_pending=continuous_serial)
             if packet is None:
                 new_lines = reader.received_lines - previous_lines
                 new_malformed = reader.malformed_lines - previous_malformed

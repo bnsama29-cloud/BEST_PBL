@@ -38,8 +38,10 @@ choose **Serial (Arduino Uno/Nano)**. Firmware and dashboard baud must both be
 the actual port shown by Arduino IDE if it differs. Close Serial Monitor
 before the dashboard opens the port. Enable **Auto-read every 5 seconds** for
 continuous sensor updates; the dashboard holds the serial connection open and
-adds one sample per refresh. Leave it unchecked to read individual samples
-manually.
+adds one fresh sample per refresh, discarding packets between refreshes. Use
+`record_serial.py` to preserve every one-second packet; it cannot run at the
+same time as the dashboard because the COM port is exclusive. Leave auto-read
+unchecked to read individual samples manually.
 
 If the dashboard reports no serial data, check the COM port, 9600 baud,
 firmware upload, USB data cable, and whether another program is holding the

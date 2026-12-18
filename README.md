@@ -78,10 +78,12 @@ shown under Arduino IDE **Tools > Port** or Windows Device Manager if needed.
 Enable **Auto-read every 5 seconds** for continuous updates, or use **Read
 serial sample** to take one reading manually. Auto-read keeps the serial
 connection open and records one fresh packet every five seconds; the Arduino
-continues emitting packets once per second. Close Arduino Serial Monitor before
-reading from the dashboard. If it reports no serial data, check the selected
-port, 9600 baud, uploaded sketch, USB data cable, and that no other program has
-opened the port.
+continues emitting packets once per second, so packets between dashboard
+refreshes are discarded. Use `record_serial.py` instead when you need every
+one-second raw packet; only one program can read the Arduino COM port at a time.
+Close Arduino Serial Monitor before reading from the dashboard. If it reports
+no serial data, check the selected port, 9600 baud, uploaded sketch, USB data
+cable, and that no other program has opened the port.
 
 See [hardware/circuit_wiring.md](hardware/circuit_wiring.md) and
 [hardware/validation.md](hardware/validation.md) before building.

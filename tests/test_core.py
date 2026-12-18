@@ -183,6 +183,7 @@ class IngestionAndDetectorTests(unittest.TestCase):
 
         connection = mock.MagicMock()
         connection.is_open = True
+        connection.reset_input_buffer = mock.MagicMock()
         connection.readline.side_effect = [
             b'{"ldr_adc":300,"ntc_adc":500}\n',
             b'{"ldr_adc":320,"ntc_adc":510}\n',
@@ -190,14 +191,17 @@ class IngestionAndDetectorTests(unittest.TestCase):
         with mock.patch("serial.serial_for_url", return_value=connection) as opener:
             reader = SerialJsonReader("COM7", keep_open=True)
             self.assertEqual(
-                reader.read_packet(), {"ldr_adc": 300, "ntc_adc": 500}
+                reader.read_packet(discard_pending=True),
+                {"ldr_adc": 300, "ntc_adc": 500},
             )
             self.assertEqual(
-                reader.read_packet(), {"ldr_adc": 320, "ntc_adc": 510}
+                reader.read_packet(discard_pending=True),
+                {"ldr_adc": 320, "ntc_adc": 510},
             )
             opener.assert_called_once_with("COM7", baudrate=9600, timeout=0.5)
             reader.close()
 
+        self.assertEqual(connection.reset_input_buffer.call_count, 2)
         connection.close.assert_called_once_with()
 
     def test_raw_recorder_preserves_bytes_and_records_receipt_metadata(self):
