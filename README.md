@@ -74,8 +74,8 @@ IDE select **Arduino Uno**. The sketch emits one JSON line per second at
 In the dashboard, select **Serial (Arduino Uno)**. The serial-port field
 starts at COM7 based on the team's current Uno setup; change it to the port
 shown under Arduino IDE **Tools > Port** or Windows Device Manager if needed.
-Enable **Auto-read every 2 seconds** for continuous updates, or use **Read
-serial sample** to take one reading manually. Auto-read keeps the serial
+**Auto-read every 2 seconds** is enabled by default for the serial source; turn
+it off to use **Read serial sample** manually. Auto-read keeps the serial
 connection open and records one fresh packet every two seconds; the Arduino
 continues emitting packets once per second, so packets between dashboard
 refreshes are discarded. This also applies to the Wokwi RFC2217 serial bridge.

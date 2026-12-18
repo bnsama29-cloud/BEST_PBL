@@ -71,8 +71,8 @@ else:
     )
     auto_read = st.sidebar.checkbox(
         "Auto-read every 2 seconds",
-        value=False,
-        help="Keep the Arduino serial connection open and add one fresh sample every 2 seconds.",
+        value=True,
+        help="Enabled by default for the selected serial source; polls every 2 seconds.",
     )
     read_requested = st.sidebar.button("Read serial sample", type="primary")
 
